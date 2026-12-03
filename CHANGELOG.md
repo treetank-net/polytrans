@@ -5,6 +5,16 @@ All notable changes to this plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Prompts using the Jinja/Liquid spelling `{% elif %}`, `{% elsif %}` or
+  `{% else if %}` (also with `{%-` whitespace control) render as Twig `elseif`.
+  Before, Twig rejected the template and the regex fallback sent the raw prompt, with
+  every branch and unreplaced `{{ variables }}`, to the model.
+- A Twig rendering failure is logged as a warning in the plugin log
+  (`LogsManager`, source `twig_engine`) regardless of debug mode; the fallback stays.
+
 ## [1.27.0] - 2026-11-27
 
 ### Added

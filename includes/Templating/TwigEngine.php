@@ -28,6 +28,7 @@ use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\Error\Error as TwigError;
 use PolyTrans\Core\Diagnostics;
+use PolyTrans\Core\LogsManager;
 
 /**
  * Twig Template Engine
@@ -150,6 +151,9 @@ final class TwigEngine {
 			// Convert legacy syntax to Twig.
 			$twig_template = self::convert_legacy_syntax( $template );
 
+			// Accept Jinja/Liquid spellings of elseif.
+			$twig_template = self::normalize_tag_aliases( $twig_template );
+
 			// Add deprecated variable mappings to context.
 			$context = self::add_deprecated_mappings( $context );
 
@@ -167,6 +171,17 @@ final class TwigEngine {
 
 		} catch ( TwigError $e ) {
 			// Twig failed, log error and fall back to legacy regex.
+			// The fallback sends the raw template to the model, so record it in the
+			// plugin log always, not only in debug mode.
+			LogsManager::log(
+				sprintf(
+					'Twig rendering failed: %s. Falling back to regex interpolation; {{ }} and {%% %%} tags are not processed.',
+					$e->getMessage()
+				),
+				'warning',
+				array( 'source' => 'twig_engine' )
+			);
+
 			if ( self::$debug ) {
 				Diagnostics::log(
 					sprintf(
@@ -200,6 +215,27 @@ final class TwigEngine {
 		// Matches: {word} but not {% or {{ (already Twig).
 		$pattern = '/\{(?![\{%])\s*([a-zA-Z_][a-zA-Z0-9_\.]*)\s*\}/';
 		$result  = preg_replace( $pattern, '{{ $1 }}', $template );
+
+		return $result ?? $template;
+	}
+
+	/**
+	 * Rewrite Jinja/Liquid spellings of elseif to Twig's elseif
+	 *
+	 * Twig 3 knows only `{% elseif %}`. Prompts written for Jinja (`elif`) or
+	 * Liquid (`elsif`, `else if`) would otherwise fail to parse and drop to the
+	 * regex fallback. Only the tag name right after `{%` (and an optional `-`)
+	 * is rewritten; whitespace control and spacing are kept.
+	 *
+	 * @param string $template Template string.
+	 * @return string Template with aliases replaced.
+	 */
+	private static function normalize_tag_aliases( string $template ): string {
+		if ( strpos( $template, '{%' ) === false ) {
+			return $template;
+		}
+
+		$result = preg_replace( '/(\{%-?\s*)(?:elif|elsif|else\s+if)\b/', '$1elseif', $template );
 
 		return $result ?? $template;
 	}

@@ -186,3 +186,48 @@ describe('Error Handling', function () {
         expect($result)->toBeString();
     });
 });
+
+describe('Jinja/Liquid tag aliases', function () {
+    beforeEach(function () {
+        TwigEngine::init(['debug' => true]);
+    });
+
+    it('renders Jinja {% elif %} as elseif', function () {
+        $template = "{% if lang == 'pl' %}A{% elif lang == 'de' %}B{% else %}C{% endif %}";
+
+        expect(TwigEngine::render($template, ['lang' => 'de']))->toBe('B');
+        expect(TwigEngine::render($template, ['lang' => 'pl']))->toBe('A');
+        expect(TwigEngine::render($template, ['lang' => 'fr']))->toBe('C');
+    });
+
+    it('renders {%- elif -%} with whitespace control', function () {
+        $template = "{% if lang == 'pl' %}A\n  {%- elif lang == 'de' -%}\n  B{% else %}C{% endif %}";
+
+        expect(TwigEngine::render($template, ['lang' => 'de']))->toBe('B');
+    });
+
+    it('renders Liquid {% elsif %} as elseif', function () {
+        $template = "{% if lang == 'pl' %}A{% elsif lang == 'de' %}B{% else %}C{% endif %}";
+
+        expect(TwigEngine::render($template, ['lang' => 'de']))->toBe('B');
+    });
+
+    it('renders {% else if %} as elseif', function () {
+        $template = "{% if lang == 'pl' %}A{% else if lang == 'de' %}B{% else %}C{% endif %}";
+
+        expect(TwigEngine::render($template, ['lang' => 'de']))->toBe('B');
+    });
+
+    it('leaves the word elif outside tags unchanged', function () {
+        $template = "Python uses elif, Liquid uses elsif. {% if lang == 'de' %}{{ lang }}{% endif %}";
+
+        expect(TwigEngine::render($template, ['lang' => 'de']))
+            ->toBe('Python uses elif, Liquid uses elsif. de');
+    });
+
+    it('keeps native {% elseif %} working', function () {
+        $template = "{% if lang == 'pl' %}A{% elseif lang == 'de' %}B{% else %}C{% endif %}";
+
+        expect(TwigEngine::render($template, ['lang' => 'de']))->toBe('B');
+    });
+});
