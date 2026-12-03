@@ -279,3 +279,16 @@
         <code>wpforms</code>
     </small>
 </div><br>
+
+<h2>{{ __('Meta Keys in Revisions', 'treetank-trans') }}</h2>
+<div class="revisioned-meta-options">
+    {% if not revisioned_meta_supported %}
+        <div class="notice notice-warning inline"><p>{{ __('Requires WordPress %s or later. The list is saved but has no effect on this site.', 'treetank-trans')|format(revisioned_meta_min_wp)|esc_html }}</p></div>
+    {% endif %}
+    <p>
+        <textarea name="revisioned_meta_keys" id="revisioned-meta-keys" rows="6" style="width:100%;max-width:600px;font-family:monospace;">{{ settings.revisioned_meta_keys|default('')|esc_textarea }}</textarea>
+    </p>
+    <small>
+        {{ __('Post meta keys to keep in post revisions (one exact key per line, e.g. TRANSLATION_REVIEW). Each revision stores the value the key had at that point, the revision comparison screen shows it next to the content, and restoring a revision restores it. When a workflow step writes a listed key, PolyTrans saves a revision right away, credited to the workflow\'s attribution user.', 'treetank-trans')|esc_html }}
+    </small>
+</div><br>

@@ -52,6 +52,7 @@ class PolyTrans
         }, 10, 2);
         add_action('save_post', [$this, 'save_post_meta']);
         \PolyTrans\Core\SettingsAuditLog::register();
+        \PolyTrans\Core\RevisionedMeta::register();
 
         // AJAX handlers
         add_action('wp_ajax_polytrans_schedule_translation', [$this, 'ajax_schedule_translation']);

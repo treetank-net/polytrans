@@ -5,6 +5,7 @@ namespace PolyTrans\PostProcessing;
 use PolyTrans\Core\LogsManager;
 use PolyTrans\Core\ContentWriter;
 use PolyTrans\Core\UserContext;
+use PolyTrans\Core\RevisionedMeta;
 use PolyTrans\PostProcessing\Providers\PostDataProvider;
 
 /**
@@ -493,6 +494,9 @@ class WorkflowOutputProcessor
 
         $result = update_post_meta($post_id, $meta_key, $value);
 
+        // A listed key gets its own revision, credited like the write (see RevisionedMeta).
+        RevisionedMeta::maybe_save_revision((int) $post_id, [$meta_key]);
+
         return [
             'success' => true,
             'message' => sprintf('Updated post meta "%s" for post ID %d', $meta_key, $post_id)
@@ -534,6 +538,9 @@ class WorkflowOutputProcessor
             update_post_meta($post_id, $meta_key, (string) $meta_value);
             $updated[] = $meta_key;
         }
+
+        // One revision for the whole object, after every key is written.
+        RevisionedMeta::maybe_save_revision((int) $post_id, $updated);
 
         return [
             'success' => true,

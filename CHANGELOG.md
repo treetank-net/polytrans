@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Settings → Advanced → "Meta Keys in Revisions": post meta keys (one per line)
+  kept in post revisions (WordPress 6.4+). Each revision stores the key's value,
+  the revision comparison screen shows it next to the content, restoring a revision
+  restores it. A workflow step that writes a listed key with `update_post_meta` or
+  `update_post_meta_object` saves a revision right away, credited to the workflow's
+  attribution user; test runs save nothing.
+
 ### Fixed
 - Prompts using the Jinja/Liquid spelling `{% elif %}`, `{% elsif %}` or
   `{% else if %}` (also with `{%-` whitespace control) render as Twig `elseif`.

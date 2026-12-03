@@ -229,6 +229,11 @@ class TranslationSettings
         $settings['dirty_check_field_whitelist'] = sanitize_textarea_field(wp_unslash($_POST['dirty_check_field_whitelist'] ?? ''));
         $settings['logs_retention_days'] = max(1, min(365, intval($_POST['logs_retention_days'] ?? 30)));
 
+        // Meta keys kept in post revisions (one exact key per line), see RevisionedMeta.
+        $settings[RevisionedMeta::SETTING] = RevisionedMeta::sanitize_keys(
+            sanitize_textarea_field(wp_unslash($_POST[RevisionedMeta::SETTING] ?? ''))
+        );
+
         // Whether a delivered translation creates a new post or updates the existing one
         // (Receiver\Managers\TargetPostResolver). Anything unknown falls back to "create".
         $target_mode = sanitize_text_field(wp_unslash($_POST['translation_target_mode'] ?? 'create'));
@@ -555,6 +560,8 @@ class TranslationSettings
             'allow_unauthenticated' => EndpointAuth::allows_unauthenticated(),
             'unauthenticated_refused' => EndpointAuth::is_refused($settings),
             'unauthenticated_notice' => EndpointAuth::refusal_message(),
+            'revisioned_meta_supported' => RevisionedMeta::is_supported(),
+            'revisioned_meta_min_wp' => RevisionedMeta::MIN_WP_VERSION,
         ], false);
     }
 

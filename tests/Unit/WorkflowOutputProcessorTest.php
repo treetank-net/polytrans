@@ -312,3 +312,85 @@ it('lets polytrans_workflow_change modify or skip a change', function () {
     expect($GLOBALS['polytrans_test_post_meta'][123]['tta_f_headline'])->toBe(['Neu']);
     expect($GLOBALS['polytrans_test_post_meta'][123])->not->toHaveKey('tta_f_cta');
 });
+
+/*
+ * Rewizje meta: zapis klucza z ustawienia "revisioned_meta_keys" dostaje własną
+ * rewizję, z tym samym autorem co zapis. Inne klucze i tryb testowy rewizji nie robią.
+ */
+
+if (!function_exists('get_bloginfo')) {
+    function get_bloginfo($show = '')
+    {
+        return $show === 'version' ? ($GLOBALS['polytrans_test_wp_version'] ?? '6.4.3') : '';
+    }
+}
+
+if (!function_exists('wp_save_post_revision')) {
+    function wp_save_post_revision($post_id)
+    {
+        $GLOBALS['polytrans_test_saved_revisions'][] = [(int) $post_id, get_current_user_id()];
+        return 1000 + (int) $post_id;
+    }
+}
+
+describe('revisioned meta', function () {
+    beforeEach(function () {
+        $GLOBALS['polytrans_test_options']['polytrans_settings'] = [
+            \PolyTrans\Core\RevisionedMeta::SETTING => 'TRANSLATION_REVIEW',
+        ];
+        $GLOBALS['polytrans_test_wp_version'] = '6.4.3';
+        $GLOBALS['polytrans_test_saved_revisions'] = [];
+    });
+
+    afterEach(function () {
+        unset($GLOBALS['polytrans_test_options']['polytrans_settings']);
+    });
+
+    it('saves a revision as the attributed user after writing a configured key', function () {
+        $GLOBALS['polytrans_test_user_can'] = true;
+
+        $result = WorkflowOutputProcessor::get_instance()->process_step_outputs(
+            ['success' => true, 'data' => ['ai_response' => 'Review']],
+            [['type' => 'update_post_meta', 'source_variable' => 'ai_response', 'target' => 'TRANSLATION_REVIEW']],
+            ['translated_post_id' => 123, 'target_language' => 'pl'],
+            false,
+            ['name' => 'W', 'attribution_user' => 42]
+        );
+
+        expect($result['success'])->toBeTrue();
+        expect($GLOBALS['polytrans_test_saved_revisions'])->toBe([[123, 42]]);
+    });
+
+    it('does not save a revision for a key outside the list', function () {
+        WorkflowOutputProcessor::get_instance()->process_step_outputs(
+            ['success' => true, 'data' => ['ai_response' => 'Notes']],
+            [['type' => 'update_post_meta', 'source_variable' => 'ai_response', 'target' => 'NOTES']],
+            ['translated_post_id' => 123, 'target_language' => 'pl'],
+            false
+        );
+
+        expect($GLOBALS['polytrans_test_saved_revisions'])->toBe([]);
+    });
+
+    it('does not save a revision in test mode', function () {
+        WorkflowOutputProcessor::get_instance()->process_step_outputs(
+            ['success' => true, 'data' => ['ai_response' => 'Review']],
+            [['type' => 'update_post_meta', 'source_variable' => 'ai_response', 'target' => 'TRANSLATION_REVIEW']],
+            ['translated_post_id' => 123, 'target_language' => 'pl'],
+            true
+        );
+
+        expect($GLOBALS['polytrans_test_saved_revisions'])->toBe([]);
+    });
+
+    it('saves one revision for a meta object that contains a configured key', function () {
+        WorkflowOutputProcessor::get_instance()->process_step_outputs(
+            ['success' => true, 'data' => ['meta' => ['TRANSLATION_REVIEW' => 'Review', 'NOTES' => 'x']]],
+            [['type' => 'update_post_meta_object', 'source_variable' => 'meta']],
+            ['translated_post_id' => 123, 'target_language' => 'pl'],
+            false
+        );
+
+        expect(array_column($GLOBALS['polytrans_test_saved_revisions'], 0))->toBe([123]);
+    });
+});
