@@ -4,7 +4,7 @@ Tags: translation, multilingual, ai, openai, polylang
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.27.0
+Stable tag: 1.28.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -137,6 +137,10 @@ Only the content being translated: title, body, excerpt, and SEO metadata if you
 6. Translation log viewer
 
 == Changelog ==
+
+= 1.28.0 =
+* Settings → Advanced → "Meta Keys in Revisions": listed post meta keys are kept in post revisions (WordPress 6.4+), shown on the revision comparison screen and restored with a revision. A workflow that writes a listed key saves a revision right away.
+* Prompts written with `{% elif %}`, `{% elsif %}` or `{% else if %}` now render; before, the whole raw template went to the model. A template that still fails to render is logged as a warning.
 
 = 1.27.0 =
 * Language Paths: a path rule can name a translator, used for every translation the rule covers. One rule "All → All" with a translator is enough; the per-pair mapping can stay empty and still overrides the rule where set.
