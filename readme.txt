@@ -2,9 +2,9 @@
 Contributors: jmarianski
 Tags: translation, multilingual, ai, openai, polylang
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.28.0
+Stable tag: 1.28.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -137,6 +137,9 @@ Only the content being translated: title, body, excerpt, and SEO metadata if you
 6. Translation log viewer
 
 == Changelog ==
+
+= 1.28.1 =
+* Tested up to WordPress 7.2. With WP_DEBUG on, WordPress 7.2 no longer logs a false "wp_kses stripped markup" warning for screens with text areas; the forms themselves were not affected.
 
 = 1.28.0 =
 * Settings → Advanced → "Meta Keys in Revisions": listed post meta keys are kept in post revisions (WordPress 6.4+), shown on the revision comparison screen and restored with a revision. A workflow that writes a listed key saves a revision right away.

@@ -215,7 +215,10 @@ class TemplateRenderer
 
         $examples = [];
         foreach (array_unique($tags[0]) as $tag) {
-            $kept = wp_kses($tag, self::allowed_html());
+            $kept = wp_kses(self::kses_probe($tag), self::allowed_html());
+            if (preg_match(self::OPENING_TAG, $kept, $opening)) {
+                $kept = $opening[0];
+            }
             if (self::markup_fingerprint($tag) !== self::markup_fingerprint($kept)) {
                 $examples[] = substr($tag, 0, 200) . ' => ' . substr($kept, 0, 200);
                 if (count($examples) >= 10) {
@@ -235,6 +238,24 @@ class TemplateRenderer
 
     /** An opening tag, with quoted attribute values that may contain ">". */
     private const OPENING_TAG = '/<[a-zA-Z][a-zA-Z0-9-]*(?:[^>"\']|"[^"]*"|\'[^\']*\')*>/';
+
+    /**
+     * One opening tag in a form wp_kses() can judge on its own.
+     *
+     * Since WordPress 7.2 wp_kses() parses with the HTML API, which reads everything after
+     * <textarea> or <title> as text up to the closing tag. A lone opening tag of such an
+     * element is an unfinished token and comes back as "" — reported as stripped, while
+     * the same element in the full template passes untouched. Closing it makes the probe
+     * what the template actually contains.
+     */
+    private static function kses_probe(string $tag): string
+    {
+        if (preg_match('/^<(textarea|title)\b/i', $tag, $element)) {
+            return $tag . '</' . strtolower($element[1]) . '>';
+        }
+
+        return $tag;
+    }
 
     /**
      * Element and attribute names of one opening tag, ignoring values.

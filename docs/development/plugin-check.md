@@ -54,7 +54,8 @@ or `outdated_tested_upto_header` — which turns into an ERROR the day WordPress
 release. The WordPress tree is left behind for inspection and the path is printed; it lives
 outside the checkout, so a root container cannot leave files the next checkout can't remove.
 
-Verified on 2026-08-24 against WordPress 7.1 with Plugin Check 2.1.0: **0 errors, 53
+Verified on 2026-12-10 against WordPress 7.2 with Plugin Check 2.2.0 (same counts as on
+2026-08-24 with 7.1 / 2.1.0): **0 errors, 53
 warnings**, all in the families listed at the bottom of this page — 33 `AIProvider`, 12
 `DirectDatabaseQuery`, 5 `SlowDBQuery`, 1 `PostNotIn`, 1 `SchemaChange`, 1 `error_log`
 (`Bootstrap.php`). The count came down from 56 when the activation-time diagnostic that
@@ -225,3 +226,20 @@ same as writing no annotation at all.
 every time WordPress ships a release — the value has to equal the current version, so a
 package that passed last month fails today with no code change. Check it right before every
 submission and before every release build; 7.0 became an error the moment 7.1 shipped.
+
+## WordPress 7.2: `wp_kses()` parses with the HTML API
+
+7.2 rewrote `wp_kses()` on `WP_HTML_Tag_Processor` (opt-out filter
+`wp_kses_force_legacy_parser`, which core's `default-filters.php` sets to false). Two
+visible consequences for us:
+
+- The output is normalised: attributes come back sorted and double-quoted, and the
+  trailing `;` of a `style` is dropped. `$html === $escaped` is therefore almost never
+  true any more, so `TemplateRenderer::report_stripped_markup()` compares fingerprints
+  (element and attribute names), not strings.
+- A lone `<textarea …>` or `<title>` opening tag is an unfinished token — the parser reads
+  everything after it as text up to the closing tag — and comes back as `""`. The detector
+  probes one opening tag at a time, so on 7.2 it reported every textarea as stripped, and
+  the activation smoke failed while the forms themselves rendered intact.
+  `TemplateRenderer::kses_probe()` closes such a tag before probing.
+

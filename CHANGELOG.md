@@ -5,6 +5,17 @@ All notable changes to this plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.1] - 2026-12-10
+
+### Changed
+- Tested up to WordPress 7.2.
+
+### Fixed
+- Under `WP_DEBUG`, every admin screen with a `<textarea>` logged a false
+  "wp_kses stripped markup" warning on WordPress 7.2, whose `wp_kses()` parses with the
+  HTML API and drops an unclosed `<textarea>`/`<title>` opening tag. The check now probes
+  those elements closed. The forms themselves were never affected.
+
 ## [1.28.0] - 2026-12-04
 
 ### Added
