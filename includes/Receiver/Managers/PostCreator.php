@@ -2,7 +2,7 @@
 
 namespace PolyTrans\Receiver\Managers;
 
-use PolyTrans\Core\UserContext;
+use PolyTrans\Core\WriteScope;
 
 /**
  * Handles creation of translated WordPress posts.
@@ -135,13 +135,11 @@ class PostCreator
             return;
         }
 
-        // The revision must be attributed to the translated post's author, so it is
-        // created as that user. The swap covers this one call and is undone even if it
-        // throws — see Core\UserContext. The author comes from the post we just created,
-        // so no capability of the requesting user is being widened here.
+        // The revision is credited to the translated post's author. Only the revision's
+        // post_author is set (Core\WriteScope); the current user does not change.
         // Letting WordPress build the revision is better than assembling one by hand:
         // it respects every revision setting on the site.
-        $revision_id = UserContext::run_as($author_id, static function () use ($post_id) {
+        $revision_id = WriteScope::run(0, (int) $author_id, static function () use ($post_id) {
             return wp_save_post_revision($post_id);
         });
 

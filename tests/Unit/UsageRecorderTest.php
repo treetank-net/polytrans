@@ -224,6 +224,8 @@ beforeEach(function () {
     // Stand in for a table already at the current schema, so initialize() does not
     // reach for dbDelta() and the WordPress upgrade file it lives in.
     $GLOBALS['polytrans_test_options'][UsageRecorder::OPTION_SCHEMA] = UsageRecorder::SCHEMA_VERSION;
+    // Pricing from the catalogue is opt-in; these tests price against a seeded copy.
+    $GLOBALS['polytrans_test_options']['polytrans_settings'] = [\PolyTrans\Core\ModelPricing::SETTING_ENABLED => '1'];
     $GLOBALS['polytrans_test_posts'] = [
         11 => (object) ['ID' => 11, 'post_title' => 'Original'],
         22 => (object) ['ID' => 22, 'post_title' => 'German translation'],

@@ -1694,6 +1694,23 @@ class PostprocessingMenu
     }
 
     /**
+     * Whether the current user may name $user_id as a workflow's attribution user.
+     *
+     * Themselves, or a user they may edit (`edit_user` maps to `edit_users`, an
+     * administrator capability, and on multisite also refuses super admins to anyone
+     * but a super admin).
+     */
+    public static function may_attribute_to(int $user_id): bool
+    {
+        $current = get_current_user_id();
+        if ($current <= 0 || $user_id <= 0) {
+            return false;
+        }
+
+        return $user_id === $current || current_user_can('edit_user', $user_id);
+    }
+
+    /**
      * Sanitize workflow data from form submission
      */
     private function sanitize_workflow_data($workflow_data)
@@ -1703,12 +1720,15 @@ class PostprocessingMenu
             $attribution_user = null;
         }
 
-        // Saving a workflow needs `edit_posts`. Naming somebody else as the author of what
-        // the workflow writes is acting on another user's behalf, which is what
-        // `edit_others_posts` means — without it the field is dropped rather than honoured.
-        if ($attribution_user !== null && !current_user_can('edit_others_posts')) {
+        // The workflow's writes run with the attributed user's capabilities, so naming a
+        // user is borrowing their capabilities. Saving a workflow only needs `edit_posts`,
+        // and an editor who could name an administrator would gain unfiltered_html and
+        // everything else (WordPress.org review, 2026-12). Only yourself, or a user whose
+        // account you are allowed to edit — which WordPress grants only over users with
+        // no more power than you — may be named; anything else is dropped, not honoured.
+        if ($attribution_user !== null && !self::may_attribute_to($attribution_user)) {
             \PolyTrans\Core\LogsManager::log(
-                'Attribution user dropped from workflow: the current user cannot edit others\' posts.',
+                'Attribution user dropped from workflow: the current user may not act as that user.',
                 'warning',
                 ['source' => 'postprocessing_menu', 'requested_attribution_user' => $attribution_user]
             );

@@ -229,6 +229,22 @@ instructions are test-tool extensions only. They are not PolyTrans runtime requi
 and are not bundled into the release ZIP; production Composer dependencies require PHP
 8.1, not those extensions.
 
+A workflow's `attribution_user` is credit only: revisions made by its writes carry
+that author, nothing else. Whether kses applies follows `Core\ContentWriter` (the person
+who last saved the original, only when nobody is logged in), never the attribution
+user. `PostprocessingMenu::may_attribute_to()` still limits who can be named (yourself,
+or a user you may `edit_user`), so nobody signs changes with someone else's name.
+
+**The plugin never calls `wp_set_current_user()`.** It used to, for credit and for
+kses, and that lent the other user's capabilities to the whole write (WordPress.org
+review 2026-12: an editor could name an administrator). Everything WordPress derives
+from the current user during a post write is supplied by `Core\WriteScope` instead:
+kses, footnotes and block custom CSS filters (all three hook `set_current_user`),
+revision `post_author`, and the pending-post slug rule in `wp_insert_post()`. A new
+user-dependent effect goes there, not into a user switch. The smoke test fails on
+stripped embeds, revisions credited to user 0 or a lost pending slug — verified by
+turning `WriteScope` into a pass-through.
+
 Literal AJAX actions have one canonical owner. Compatibility methods may remain callable
 for integrations, but must not register the same `wp_ajax_*` hook a second time. The
 Architecture suite checks this invariant.
@@ -283,6 +299,11 @@ using `dbDelta`, and is registered in `polytrans_activate()` in `treetank-trans.
 | `polytrans_assistants` | `Assistants\AssistantManager` |
 | `polytrans_usage` | `Core\UsageRecorder` |
 
+Migrate with `dbDelta()` only — it adds columns and indexes and never drops. Do not
+compare column types yourself: MySQL 8 reports `bigint unsigned` without the display
+width, and `LogsManager` took that for corruption and dropped the table on every
+reactivation (1.28.1). `ReviewGuidelinesTest` rejects `DROP TABLE` anywhere in the shipped code.
+
 Prefer a lazy `initialize()` before the first write as well, so updating the plugin
 without reactivating it does not silently drop data.
 
@@ -321,6 +342,9 @@ everything else through. Existing users: workflow refinement, assistant tests.
   `docs/developer/MODEL_CAPABILITIES.md`.
 - `Core\ModelPricing` — per-token prices. **No provider publishes prices via its
   API** (verified); the catalogue comes from OpenRouter, cached in a transient.
+  Downloading it is **opt-in** (`pricing_catalog_enabled`, Advanced settings, off by
+  default — guideline 7). Off, calls are recorded unpriced unless the
+  `polytrans_model_pricing` filter prices them; our sites must have it switched on.
   Reasoning tokens are inside the output count for OpenAI/Anthropic but separate
   for Gemini — billing them twice is the easy mistake.
 - `Core\UsageRecorder` — writes a row to `polytrans_usage`, post meta on the
@@ -378,16 +402,17 @@ only names from its allow-list — the dashboard passes request input into it.
 
 ### Cross-cutting single-entry-point classes
 
-Four things in this plugin exist in exactly one place, each enforced by a test in
+Five things in this plugin exist in exactly one place, each enforced by a test in
 `tests/Architecture/`. They were consolidated during the WordPress.org review rounds,
 because the scattered versions were what the reviewer kept finding.
 
 | Concern | The one place | Guard |
 |---|---|---|
 | Writing to the PHP error log | `Core\Diagnostics::log()` — silent unless `WP_DEBUG` (and `WP_DEBUG_LOG`) | `NamingConventionsTest` |
-| Acting as a different user | `Core\UserContext::run_as()` — one call, restored in `finally` | `NamingConventionsTest` |
+| Writing on behalf of a person (kses for one write, revision author, pending slug) — the current user is **never** switched | `Core\WriteScope::run()` | `NamingConventionsTest` (no `wp_set_current_user`), smoke `translate.php` |
 | Sanitising prompts and workflow payloads | `Core\InputSanitizer` + the callable form in `includes/Core/sanitizers.php` | `phpcs.xml`, `InputSanitizerTest` |
 | Deciding whether unauthenticated endpoints are open | `Core\EndpointAuth` | `EndpointAuthTest` |
+| The client address for the endpoints' IP allow-list (`REMOTE_ADDR` only, never forwarding headers) | `Core\IpAllowList` | `ReviewGuidelinesTest`, `IpAllowListTest` |
 
 `error_log()` outside `Diagnostics` fails a test; the sole exception is `Bootstrap.php`,
 which reports a missing Composer autoloader and therefore cannot use an autoloaded class.

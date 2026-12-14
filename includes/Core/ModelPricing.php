@@ -18,6 +18,10 @@ if (!defined('ABSPATH')) {
  * Those are OpenRouter's prices, so treat every figure here as an approximation
  * rather than a billing record.
  *
+ * The catalogue is downloaded only when an administrator enables it under
+ * Translations → Settings → Advanced (WordPress.org guideline 7: no calls to a third
+ * party without opt-in). Off, calls are recorded unpriced unless a filter prices them.
+ *
  * Prices are per token, as strings, to keep the small magnitudes (1e-8) exact
  * until they are used. Costs must be stored at the time of the request, since a
  * later catalogue refresh would otherwise rewrite historical reports.
@@ -27,6 +31,9 @@ class ModelPricing
     const CATALOG_URL = 'https://openrouter.ai/api/v1/models';
     const TRANSIENT_KEY = 'polytrans_model_pricing_catalog';
     const TRANSIENT_TTL = DAY_IN_SECONDS;
+
+    /** Key in `polytrans_settings`: '1' once an administrator opted in. Off by default. */
+    const SETTING_ENABLED = 'pricing_catalog_enabled';
 
     const SOURCE_CATALOG = 'openrouter';
     const SOURCE_OVERRIDE = 'override';
@@ -57,6 +64,13 @@ class ModelPricing
      */
     public static function get_catalog($force_refresh = false)
     {
+        // Downloading the catalogue contacts a third party, so it only happens after
+        // an administrator turned it on. Without it, only the polytrans_model_pricing
+        // filter prices calls; token counts are recorded either way.
+        if (!self::catalog_enabled()) {
+            return [];
+        }
+
         if (!$force_refresh && is_array(self::$catalog)) {
             return self::$catalog;
         }
@@ -86,13 +100,27 @@ class ModelPricing
     }
 
     /**
+     * Whether an administrator allowed downloading OpenRouter's price list.
+     */
+    public static function catalog_enabled(): bool
+    {
+        $settings = get_option('polytrans_settings', []);
+
+        return is_array($settings) && ($settings[self::SETTING_ENABLED] ?? '0') === '1';
+    }
+
+    /**
      * Fetch and reduce the catalogue to the fields that carry a price.
      *
      * @return array
      */
     private static function fetch_catalog()
     {
-        $response = wp_remote_get(self::CATALOG_URL, ['timeout' => 15]);
+        // A neutral User-Agent: WordPress' default one carries the site URL.
+        $response = wp_remote_get(self::CATALOG_URL, [
+            'timeout' => 15,
+            'user-agent' => 'PolyTrans pricing',
+        ]);
 
         if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
             return [];

@@ -41,12 +41,13 @@ test('admin menus delegate prompt refinement execution', function () {
 });
 
 /**
- * The reviewer's automated scan flags every `wp_set_current_user()` as "creating /
- * logging in users". Ours is deliberate — a revision and a workflow write have to be
- * credited to a chosen author — but it only stays defensible while it is a single,
- * audited implementation that restores the previous identity in `finally`.
+ * The plugin never changes the current user. The reviewer's scan flags every
+ * `wp_set_current_user()` as "creating / logging in users", and the 2026-12 round showed
+ * why: a swap made for credit lent the other user's capabilities to the whole write
+ * (an editor could name an administrator). What the swaps were for is supplied directly
+ * by Core\\WriteScope: kses lifted for one write, revision authors, pending slugs.
  */
-test('identity swaps go through Core\\UserContext', function () {
+test('the current user is never switched', function () {
     $root = dirname(__DIR__, 2);
     $files = [$root . '/treetank-trans.php'];
     $iterator = new RecursiveIteratorIterator(
@@ -62,18 +63,14 @@ test('identity swaps go through Core\\UserContext', function () {
     $callers = [];
 
     foreach ($files as $file) {
-        $source = file_get_contents($file);
-
-        // Skip comments mentioning the function; only real calls matter.
-        if (preg_match('/(?<![\w$>:])wp_set_current_user\s*\(/', preg_replace('!//[^\n]*|/\*.*?\*/!s', '', $source))) {
+        // Skip comments mentioning the functions; only real calls matter.
+        $source = preg_replace('!//[^\n]*|/\*.*?\*/!s', '', file_get_contents($file));
+        if (preg_match('/(?<![\w$>:])(wp_set_current_user|wp_set_auth_cookie|wp_signon|wp_insert_user|wp_create_user)\s*\(/', $source)) {
             $callers[] = str_replace($root . '/', '', $file);
         }
     }
 
-    expect($callers)->toBe(['includes/Core/UserContext.php']);
-
-    $context = file_get_contents($root . '/includes/Core/UserContext.php');
-    expect($context)->toContain('finally');
+    expect($callers)->toBe([]);
 });
 
 /**

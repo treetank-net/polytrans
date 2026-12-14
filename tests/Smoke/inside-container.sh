@@ -54,9 +54,21 @@ done
 php /smoke-tools/crawl.php "$SITE_URL" "$SMOKE" || FAIL=1
 
 # Deactivate and reactivate: activation on a site that already has our options.
+# The logs table must survive it: on MySQL 8, which reports `bigint unsigned` without a
+# display width, 1.28.1 took that for corruption, dropped the table and kept 1,000 rows.
 echo "Reactivation"
+LOGS_COUNT='global $wpdb; echo (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}polytrans_logs");'
+# More rows than the old salvage kept, so a drop-and-restore shows up as a loss.
+$WP eval 'global $wpdb; $t = $wpdb->prefix . "polytrans_logs"; for ($i = 0; $i < 1100; $i++) { $wpdb->insert($t, ["created_at" => current_time("mysql"), "level" => "info", "message" => "smoke filler $i", "source" => "smoke"]); }' >/dev/null 2>&1 || true
+LOGS_BEFORE=$($WP eval "$LOGS_COUNT" 2>/dev/null || echo 0)
 $WP plugin deactivate treetank-trans --quiet || FAIL=1
 $WP plugin activate treetank-trans --quiet || FAIL=1
+LOGS_AFTER=$($WP eval "$LOGS_COUNT" 2>/dev/null || echo 0)
+if [ "${LOGS_AFTER:-0}" -ge "${LOGS_BEFORE:-0}" ]; then
+    echo "  ✓ logs kept across reactivation ($LOGS_BEFORE → $LOGS_AFTER rows)"
+else
+    echo "  ✗ logs lost on reactivation ($LOGS_BEFORE → $LOGS_AFTER rows)"; FAIL=1
+fi
 
 # A translation the way trans.info runs one: Polylang, internal transport, a managed
 # assistant, and a workflow triggered on completion (OpenAI answered by the stub in

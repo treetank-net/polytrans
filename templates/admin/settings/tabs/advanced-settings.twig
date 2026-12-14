@@ -231,6 +231,12 @@
     <br><small>{{ __('Specify the custom header name to use when sending the secret. Default is "x-polytrans-secret".', 'treetank-trans') }}</small><br><br>
 </div>
 
+<hr style="margin: 20px 0;">
+
+<h3>{{ __('Allowed IP Addresses', 'treetank-trans') }}</h3>
+<textarea name="allowed_ips" id="allowed-ips" rows="4" style="width:100%;max-width:400px;font-family:monospace;" placeholder="203.0.113.10&#10;10.0.0.0/8">{{ allowed_ips_text|default('')|esc_textarea }}</textarea>
+<br><small>{{ __('Optional. One IPv4/IPv6 address or CIDR range per line. When set, both REST endpoints of this site (translation and receiver) accept requests only from these addresses. The address checked is the one the connection comes from; forwarding headers are ignored, so behind a reverse proxy enter the address of the proxy. Invalid entries are discarded on save. Leave empty for no IP restriction.', 'treetank-trans') }}</small><br><br>
+
 </fieldset>
 
 </div>
@@ -249,6 +255,17 @@
     </p>
     <small>
         {{ __('Timeout for AI provider API requests (OpenAI, Claude, Gemini). Default: 180 seconds (3 minutes). Increase this value if you experience timeout errors with long translations or complex workflows. The system will automatically retry once on timeout.', 'treetank-trans') }}
+    </small>
+</div><br>
+
+<h2>{{ __('Cost Estimates', 'treetank-trans') }}</h2>
+<div class="translation-pricing-options">
+    <p>
+        <input type="checkbox" id="pricing-catalog-enabled" name="pricing_catalog_enabled" value="1" {{ settings.pricing_catalog_enabled|default('0') == '1' ? 'checked' : '' }}>
+        <label for="pricing-catalog-enabled"><strong>{{ __('Download model prices from OpenRouter', 'treetank-trans') }}</strong></label>
+    </p>
+    <small>
+        {{ __('Off by default. When enabled, this site requests the public price list at https://openrouter.ai/api/v1/models at most once a day, so the AI Costs screen can estimate what each call cost. The request sends no data about your site or content, but OpenRouter sees the IP address of your server. When disabled, token counts are still recorded and costs show as unpriced.', 'treetank-trans') }}
     </small>
 </div><br>
 

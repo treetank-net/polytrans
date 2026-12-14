@@ -71,11 +71,16 @@ function seed_pricing_catalog(): void
 }
 
 beforeEach(function () {
+    $GLOBALS['polytrans_test_options']['polytrans_settings'] = [ModelPricing::SETTING_ENABLED => '1'];
     set_transient(ModelPricing::TRANSIENT_KEY, false, 0);
     $GLOBALS['polytrans_test_filters'] = [];
     unset($GLOBALS['polytrans_test_http_get']);
     ModelPricing::flush_cache();
     seed_pricing_catalog();
+});
+
+afterEach(function () {
+    unset($GLOBALS['polytrans_test_options']['polytrans_settings']);
 });
 
 describe('model name mapping', function () {
@@ -268,5 +273,39 @@ describe('catalogue retrieval', function () {
         expect($catalog)->toHaveKey('openai/gpt-5.6-luna');
         expect($catalog)->not->toHaveKey('openai/gpt-5.6-luna:batch');
         expect($catalog['openai/gpt-5.6-luna']['cached_read'])->toBe('0.00000001');
+    });
+});
+
+describe('opt-in', function () {
+    it('contacts OpenRouter only after an administrator enabled it', function () {
+        // WordPress.org guideline 7, 2026-12 round: no third-party request by default.
+        unset($GLOBALS['polytrans_test_options']['polytrans_settings']);
+        set_transient(ModelPricing::TRANSIENT_KEY, false, 0);
+        ModelPricing::flush_cache();
+        $called = false;
+        $GLOBALS['polytrans_test_http_get'] = function () use (&$called) {
+            $called = true;
+            return new WP_Error('unexpected', 'must not be called');
+        };
+
+        expect(ModelPricing::catalog_enabled())->toBeFalse();
+        expect(ModelPricing::get_catalog(true))->toBe([]);
+        expect($called)->toBeFalse();
+        expect(ModelPricing::estimate_cost('openai', 'gpt-5.2', ['prompt_tokens' => 10, 'completion_tokens' => 10])['source'])
+            ->toBe(ModelPricing::SOURCE_UNKNOWN);
+    });
+
+    it('sends a User-Agent that does not name the site', function () {
+        set_transient(ModelPricing::TRANSIENT_KEY, false, 0);
+        ModelPricing::flush_cache();
+        $sent = null;
+        $GLOBALS['polytrans_test_http_get'] = function ($url, $args) use (&$sent) {
+            $sent = $args;
+            return new WP_Error('down', 'unreachable');
+        };
+
+        ModelPricing::get_catalog(true);
+
+        expect($sent['user-agent'] ?? '')->toBe('PolyTrans pricing');
     });
 });

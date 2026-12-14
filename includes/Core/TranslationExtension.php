@@ -645,6 +645,11 @@ class TranslationExtension
      */
     public function permission_callback($request)
     {
+        // The allow-list applies to every authentication method, "none" included.
+        if (!IpAllowList::permits_current_request()) {
+            return false;
+        }
+
         $settings = get_option('polytrans_settings', []);
         $expected_secret = $settings['translation_receiver_secret'] ?? '';
         $secret_method = $settings['translation_receiver_secret_method'] ?? 'header_bearer';

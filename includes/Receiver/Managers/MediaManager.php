@@ -175,6 +175,8 @@ class MediaManager
             'post_content'   => $translated_data['description'] ?? $original_attachment->post_content,
             'post_excerpt'   => $translated_data['caption'] ?? $original_attachment->post_excerpt,
             'post_status'    => 'inherit',
+            // Explicit: with nobody logged in wp_insert_post() would credit user 0.
+            'post_author'    => (int) $original_attachment->post_author,
             'post_parent'    => 0 // Will be set when attached to a post
         ];
 

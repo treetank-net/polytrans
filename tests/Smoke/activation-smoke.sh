@@ -17,6 +17,8 @@
 #   SMOKE_KEEP        non-empty: leave the WordPress tree behind for inspection
 #   SMOKE_DB          mysql (default) or sqlite: the SQLite Database Integration drop-in,
 #                     the same SQL translation layer WordPress Playground runs on
+#   SMOKE_MYSQL_IMAGE  database image for SMOKE_DB=mysql (default: mysql:5.7); mysql:8.0
+#                     reports integer columns without a display width
 #   SMOKE_UNREACHABLE_HOME  non-empty: the site's public name points, inside the
 #                     container, at an address nothing answers on (a site behind a
 #                     gateway, like trans.info); background work must still run
@@ -69,7 +71,7 @@ unzip -q "$WORK/tools/polylang.zip" -d "$WORK/site/wp-content/plugins/"
 docker network create "$NET" >/dev/null
 case "$SMOKE_DB" in
 mysql)
-    docker run -d --name "$DB" --network "$NET" -e MYSQL_ROOT_PASSWORD=pcp -e MYSQL_DATABASE=wp mysql:5.7 >/dev/null
+    docker run -d --name "$DB" --network "$NET" -e MYSQL_ROOT_PASSWORD=pcp -e MYSQL_DATABASE=wp "${SMOKE_MYSQL_IMAGE:-mysql:5.7}" >/dev/null
     for _ in $(seq 1 40); do
         docker exec "$DB" mysqladmin ping -uroot -ppcp --silent >/dev/null 2>&1 && break
         sleep 2

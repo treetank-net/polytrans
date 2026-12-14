@@ -54,12 +54,12 @@ or `outdated_tested_upto_header` — which turns into an ERROR the day WordPress
 release. The WordPress tree is left behind for inspection and the path is printed; it lives
 outside the checkout, so a root container cannot leave files the next checkout can't remove.
 
-Verified on 2026-12-10 against WordPress 7.2 with Plugin Check 2.2.0 (same counts as on
-2026-08-24 with 7.1 / 2.1.0): **0 errors, 53
-warnings**, all in the families listed at the bottom of this page — 33 `AIProvider`, 12
+Verified on 2026-12-14 against WordPress 7.2 with Plugin Check 2.2.0: **0 errors, 51
+warnings**, all in the families listed at the bottom of this page — 33 `AIProvider`, 10
 `DirectDatabaseQuery`, 5 `SlowDBQuery`, 1 `PostNotIn`, 1 `SchemaChange`, 1 `error_log`
 (`Bootstrap.php`). The count came down from 56 when the activation-time diagnostic that
-queried the posts table and wrote test post meta was removed.
+queried the posts table and wrote test post meta was removed, and to 51 when the logs
+table stopped checking its own column types (dbDelta() does the migration).
 
 ### Activation smoke: `./dev.sh activation`
 

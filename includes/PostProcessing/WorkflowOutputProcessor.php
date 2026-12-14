@@ -4,7 +4,7 @@ namespace PolyTrans\PostProcessing;
 
 use PolyTrans\Core\LogsManager;
 use PolyTrans\Core\ContentWriter;
-use PolyTrans\Core\UserContext;
+use PolyTrans\Core\WriteScope;
 use PolyTrans\Core\RevisionedMeta;
 use PolyTrans\PostProcessing\Providers\PostDataProvider;
 
@@ -66,7 +66,7 @@ class WorkflowOutputProcessor
 
         $attribution_user = get_user_by('id', $attribution_user_id);
         if (!$attribution_user) {
-            LogsManager::log("Attribution user {$attribution_user_id} not found; running as the requesting user", 'warning', [
+            LogsManager::log("Attribution user {$attribution_user_id} not found; changes are credited to the requesting user", 'warning', [
                 'source' => 'workflow_output_processor',
                 'invalid_attribution_user' => $attribution_user_id,
                 'workflow_name' => $workflow['name'] ?? 'Unknown',
@@ -77,7 +77,7 @@ class WorkflowOutputProcessor
 
         $post_id = intval($context['translated_post_id'] ?? $context['original_post_id'] ?? 0);
         if ($post_id > 0 && !user_can($attribution_user, 'edit_post', $post_id)) {
-            LogsManager::log("Attribution user {$attribution_user_id} cannot edit post {$post_id}; running as the requesting user", 'warning', [
+            LogsManager::log("Attribution user {$attribution_user_id} cannot edit post {$post_id}; changes are credited to the requesting user", 'warning', [
                 'source' => 'workflow_output_processor',
                 'attribution_user' => $attribution_user_id,
                 'post_id' => $post_id,
@@ -98,19 +98,20 @@ class WorkflowOutputProcessor
     }
 
     /**
-     * Runs a single write with the attributed user as the current user.
+     * Runs a single write for the people behind it, without changing the current user.
      *
-     * The swap covers one write and nothing else — model calls, context refreshes and
-     * other plugins' hooks on our pipeline keep running as the user who actually made
-     * the request. Whether this user may be borrowed at all was decided in
-     * resolve_attribution_user(); the mechanics live in Core\UserContext.
+     * $credit_user_id is who revisions made by the write are credited to — the
+     * workflow's attribution user, which is credit and nothing more. $markup_user_id
+     * decides whether kses applies, and is only ever set when nobody is logged in:
+     * the person who last saved the original (Core\ContentWriter). See Core\WriteScope.
      *
-     * @param int|null $attribution_user_id User to credit, or null for no swap.
-     * @param callable $write               The write to perform.
+     * @param int      $markup_user_id
+     * @param int      $credit_user_id
+     * @param callable $write The write to perform.
      */
-    private function with_attribution($attribution_user_id, callable $write)
+    private function with_attribution($markup_user_id, $credit_user_id, callable $write)
     {
-        return UserContext::run_as((int) $attribution_user_id, $write);
+        return WriteScope::run((int) $markup_user_id, (int) $credit_user_id, $write);
     }
 
     /**
@@ -137,18 +138,19 @@ class WorkflowOutputProcessor
         // Ensure context has current post data for accurate "before" values
         $updated_context = $this->ensure_context_has_post_data($updated_context);
 
-        // Who gets credited for these changes. Resolving is all that happens here — the
-        // swap itself is scoped to each individual write, in with_attribution().
+        // Who gets credited for these changes. Resolving is all that happens here; the
+        // writes themselves go through with_attribution(), which never changes the
+        // current user.
         $attribution_user_id = $this->resolve_attribution_user($workflow, $updated_context, $test_mode);
-        if (!$attribution_user_id && !$test_mode) {
-            // Without an attributed user a workflow after translation writes as nobody,
-            // and kses then strips iframes and scripts from the whole post content on
-            // every write, a status or slug change included. See Core\ContentWriter.
-            $attribution_user_id = ContentWriter::resolve(
-                $updated_context['original_post_id'] ?? 0,
-                $updated_context['translated_post_id'] ?? 0
-            ) ?: null;
-        }
+        // A workflow after translation runs with nobody logged in, and kses would then
+        // strip iframes and scripts from the whole post content on every write, a status
+        // or slug change included. Whether it applies follows the person who last saved
+        // the original — never the attribution user. See Core\ContentWriter.
+        $markup_user_id = $test_mode ? 0 : ContentWriter::resolve(
+            $updated_context['original_post_id'] ?? 0,
+            $updated_context['translated_post_id'] ?? 0
+        );
+        $credit_user_id = $attribution_user_id ?: $markup_user_id;
 
         foreach ($output_actions as $action) {
             try {
@@ -176,7 +178,8 @@ class WorkflowOutputProcessor
                     } else {
                         // Execute the change in production mode
                         $execute_result = $this->with_attribution(
-                            $attribution_user_id,
+                            $markup_user_id,
+                            $credit_user_id,
                             fn () => $this->execute_change($change_result['change'], $context)
                         );
                         if (!$execute_result['success']) {
@@ -1197,6 +1200,8 @@ class WorkflowOutputProcessor
                     return $this->update_post_status($value, $context);
                 case 'update_post_date':
                     return $this->update_post_date($value, $context);
+                case 'update_post_slug':
+                    return $this->update_post_slug($value, $context);
                 case 'update_post_meta':
                     return $this->update_post_meta($value, $change['meta_key'], $context);
                 case 'update_post_meta_object':

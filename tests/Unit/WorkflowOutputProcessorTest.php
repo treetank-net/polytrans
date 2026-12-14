@@ -115,6 +115,37 @@ if (!function_exists('wp_set_current_user')) {
     }
 }
 
+// Core\WriteScope needs these. add_filter() records hook names in the same global as
+// RevisionedMetaTest's stub, so assertions hold whichever file defines it first.
+if (!function_exists('add_filter')) {
+    function add_filter($hook_name, $callback, $priority = 10, $accepted_args = 1)
+    {
+        $GLOBALS['polytrans_test_added_filters'][] = $hook_name;
+        return true;
+    }
+}
+
+if (!function_exists('remove_filter')) {
+    function remove_filter($hook_name, $callback, $priority = 10)
+    {
+        return true;
+    }
+}
+
+if (!function_exists('has_filter')) {
+    function has_filter($hook_name, $callback = false)
+    {
+        return false;
+    }
+}
+
+if (!function_exists('current_user_can')) {
+    function current_user_can($capability, ...$args)
+    {
+        return in_array($capability, $GLOBALS['polytrans_test_current_caps'] ?? [], true);
+    }
+}
+
 // get_user_by() is stubbed by whichever unit-test file happens to declare it first
 // (MetadataManagerTest does), so this file must not assume which user object comes back.
 // What it does control is the capability answer, which is the branch under test.
@@ -151,6 +182,7 @@ beforeEach(function () {
     ];
     $GLOBALS['polytrans_test_current_user'] = 7;   // who actually made the request
     $GLOBALS['polytrans_test_user_swaps'] = [];
+    $GLOBALS['polytrans_test_added_filters'] = [];
     $GLOBALS['polytrans_test_user_can'] = false;   // each test states what it needs
 });
 
@@ -187,14 +219,15 @@ it('preserves uppercase post meta keys in production context refresh', function 
 
 
 /*
- * Atrybucja kredytuje zmianę, ale nie pożycza uprawnień.
+ * Atrybucja tylko podpisuje zmianę — nie zmienia bieżącego użytkownika.
  *
- * wp_set_current_user() odpowiada na dwa pytania naraz: kto jest zapisany jako autor
- * zmiany i czyje uprawnienia obowiązują w czasie jej wykonywania. Feature potrzebuje
- * tylko pierwszego, dlatego podmiana obejmuje wyłącznie sam zapis i zawsze się cofa.
+ * Dawniej zapis szedł przez wp_set_current_user(), co pożyczało też uprawnienia
+ * wskazanego użytkownika (redaktor mógł wskazać admina; review WordPress.org 2026-12).
+ * Teraz Core\WriteScope ustawia tylko autora rewizji filtrem wp_insert_post_data.
+ * Stub wp_set_current_user() wyżej zostaje jako czujka: każde wywołanie to błąd.
  */
 
-it('credits the attributed user, and only for the duration of the write', function () {
+it('credits the attributed user without switching the current user', function () {
     $GLOBALS['polytrans_test_user_can'] = true;
     $processor = WorkflowOutputProcessor::get_instance();
 
@@ -207,9 +240,10 @@ it('credits the attributed user, and only for the duration of the write', functi
     );
 
     expect($result['success'])->toBeTrue();
-    // Swapped in for the write, swapped straight back out.
-    expect($GLOBALS['polytrans_test_user_swaps'])->toBe([42, 7]);
+    expect($GLOBALS['polytrans_test_user_swaps'])->toBe([]);
     expect(get_current_user_id())->toBe(7);
+    // The credit is a scoped filter on the revision's post_author.
+    expect($GLOBALS['polytrans_test_added_filters'])->toContain('wp_insert_post_data');
 });
 
 it('ignores an attribution user who cannot edit the post', function () {
@@ -224,13 +258,14 @@ it('ignores an attribution user who cannot edit the post', function () {
         ['name' => 'W', 'attribution_user' => 42]
     );
 
-    // The write still happens — as the requesting user, with no borrowed identity.
+    // The write still happens, credited to the requesting user as WordPress would.
     expect($result['success'])->toBeTrue();
     expect($GLOBALS['polytrans_test_user_swaps'])->toBe([]);
+    expect($GLOBALS['polytrans_test_added_filters'])->not->toContain('wp_insert_post_data');
     expect(get_current_user_id())->toBe(7);
 });
 
-it('does not swap users in test mode', function () {
+it('applies no write scope in test mode', function () {
     $GLOBALS['polytrans_test_user_can'] = true;
     $processor = WorkflowOutputProcessor::get_instance();
 
@@ -243,6 +278,7 @@ it('does not swap users in test mode', function () {
     );
 
     expect($GLOBALS['polytrans_test_user_swaps'])->toBe([]);
+    expect($GLOBALS['polytrans_test_added_filters'])->not->toContain('wp_insert_post_data');
 });
 
 /*
@@ -346,7 +382,7 @@ describe('revisioned meta', function () {
         unset($GLOBALS['polytrans_test_options']['polytrans_settings']);
     });
 
-    it('saves a revision as the attributed user after writing a configured key', function () {
+    it('saves a revision credited to the attributed user after writing a configured key', function () {
         $GLOBALS['polytrans_test_user_can'] = true;
 
         $result = WorkflowOutputProcessor::get_instance()->process_step_outputs(
@@ -358,7 +394,10 @@ describe('revisioned meta', function () {
         );
 
         expect($result['success'])->toBeTrue();
-        expect($GLOBALS['polytrans_test_saved_revisions'])->toBe([[123, 42]]);
+        // Saved while the real user (7) stays current; the scoped wp_insert_post_data
+        // filter credits the revision row to 42.
+        expect($GLOBALS['polytrans_test_saved_revisions'])->toBe([[123, 7]]);
+        expect($GLOBALS['polytrans_test_added_filters'])->toContain('wp_insert_post_data');
     });
 
     it('does not save a revision for a key outside the list', function () {

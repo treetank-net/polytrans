@@ -16,9 +16,15 @@ if (!defined('ABSPATH')) {
 class LogsManager
 {
     /**
-     * Create the logs database table
-     * 
-     * @return bool True if the table was created successfully
+     * Create the logs table, or bring an existing one up to the current schema.
+     *
+     * dbDelta() only ever adds: missing columns and indexes are created, nothing is
+     * dropped or rewritten. An earlier version compared column types itself, read
+     * MySQL 8's `bigint unsigned` (no display width) as a mismatch with
+     * `bigint(20) unsigned`, and on every reactivation dropped the table and restored
+     * only its last 1,000 rows. dbDelta() ignores integer display widths (WP 5.5+).
+     *
+     * @return bool True if the table exists afterwards, or logging is disabled.
      */
     public static function create_logs_table()
     {
@@ -26,16 +32,11 @@ class LogsManager
 
         $table_name = $wpdb->prefix . 'polytrans_logs';
 
-        // Check if the table already exists
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name) {
-            // Table exists - let's check the structure and adapt if needed
-            self::check_and_adapt_table_structure($table_name);
-            return true;
-        }
+        $exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name;
 
         // If the database logging is disabled, don't create the table
-        if (!self::is_db_logging_enabled()) {
+        if (!$exists && !self::is_db_logging_enabled()) {
             return true;
         }
 
@@ -43,10 +44,8 @@ class LogsManager
 
         $charset_collate = $wpdb->get_charset_collate();
 
-        // Create a standard logs table with all commonly needed columns
-        // Using created_at instead of timestamp to avoid conflicts with reserved words
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Plugin installation/upgrade
-        $sql = "CREATE TABLE {$wpdb->prefix}polytrans_logs (
+        // Using created_at instead of timestamp to avoid conflicts with reserved words.
+        $sql = "CREATE TABLE {$table_name} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             created_at datetime NOT NULL,
             level varchar(20) NOT NULL DEFAULT 'info',
@@ -64,392 +63,17 @@ class LogsManager
             KEY post_id (post_id)
         ) $charset_collate;";
 
-        $result = dbDelta($sql);
+        dbDelta($sql);
 
-        // Clear the flag
         delete_option('polytrans_logs_table_needed');
 
-        // Log successful creation
-        Diagnostics::log("Created logs table $table_name");
-
-        return true;
-    }
-
-    /**
-     * Check the structure of the logs table and adapt if needed
-     * 
-     * @param string $table_name The table name to check
-     * @return void
-     */
-    private static function check_and_adapt_table_structure($table_name)
-    {
-        global $wpdb;
-        $existing_columns = self::get_table_column_details($table_name);
-
-        // If we have an empty array, something went wrong with the table
-        if (empty($existing_columns)) {
-            Diagnostics::log("Error checking logs table structure: Could not retrieve columns");
-            return;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $created = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name;
+        if (!$created) {
+            Diagnostics::log("Could not create logs table $table_name: " . $wpdb->last_error);
         }
 
-        // Define expected schema
-        $expected_schema = [
-            'id' => [
-                'type' => 'bigint(20) unsigned',
-                'null' => 'NO',
-                'extra' => 'auto_increment'
-            ],
-            'created_at' => [
-                'type' => 'datetime',
-                'null' => 'NO'
-            ],
-            'level' => [
-                'type' => 'varchar(20)',
-                'null' => 'NO',
-                'default' => 'info'
-            ],
-            'message' => [
-                'type' => 'text',
-                'null' => 'NO'
-            ],
-            'context' => [
-                'type' => 'text',
-                'null' => 'YES'
-            ],
-            'process_id' => [
-                'type' => 'int(11)',
-                'null' => 'YES'
-            ],
-            'source' => [
-                'type' => 'varchar(20)',
-                'null' => 'YES'
-            ],
-            'user_id' => [
-                'type' => 'bigint(20) unsigned',
-                'null' => 'YES'
-            ],
-            'post_id' => [
-                'type' => 'bigint(20) unsigned',
-                'null' => 'YES'
-            ]
-        ];
-
-        $data_corrupted = false;
-
-        // Check each expected column
-        foreach ($expected_schema as $column_name => $expected) {
-            if (!isset($existing_columns[$column_name])) {
-                // Column doesn't exist - add it
-                $sql = self::build_add_column_sql($table_name, $column_name, $expected);
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin table migration with safe internal schema definitions
-                $wpdb->query($sql);
-                Diagnostics::log("Added missing column '$column_name' to logs table");
-            } else {
-                // Column exists - check if type matches
-                $existing = $existing_columns[$column_name];
-
-                // Normalize types for comparison
-                $expected_type = self::normalize_column_type($expected['type']);
-                $existing_type = self::normalize_column_type($existing['type']);
-
-                if ($expected_type !== $existing_type) {
-                    // Type mismatch detected - this indicates corrupted data
-                    $data_corrupted = true;
-                    Diagnostics::log("Type mismatch detected for column '$column_name': expected '$expected_type', found '$existing_type'");
-                }
-
-                // Check if NULL constraint matches
-                if ($expected['null'] !== $existing['null']) {
-                    $data_corrupted = true;
-                    Diagnostics::log("NULL constraint mismatch for column '$column_name': expected '{$expected['null']}', found '{$existing['null']}'");
-                }
-            }
-        }
-
-        // If data corruption detected, clean and recreate table
-        if ($data_corrupted) {
-            Diagnostics::log("Data corruption detected in logs table. Cleaning and recreating table structure.");
-            self::clean_and_recreate_logs_table($table_name);
-        } else {
-            // Add indexes if they don't exist
-            self::ensure_table_indexes($table_name);
-        }
-    }
-
-    /**
-     * Clean corrupted data and recreate the logs table with proper structure
-     * 
-     * @param string $table_name The table name
-     * @return void
-     */
-    private static function clean_and_recreate_logs_table($table_name)
-    {
-        global $wpdb;
-
-        try {
-            // Backup any existing data that might be salvageable
-            $backup_data = [];
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table salvage
-            $existing_data = $wpdb->get_results(
-                "SELECT * FROM `{$wpdb->prefix}polytrans_logs` ORDER BY id DESC LIMIT 1000",
-                ARRAY_A
-            );
-
-            if ($existing_data) {
-                Diagnostics::log("Attempting to salvage " . count($existing_data) . " recent log entries");
-                $backup_data = $existing_data;
-            }
-
-            // Drop the corrupted table
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Plugin table maintenance
-            $wpdb->query("DROP TABLE IF EXISTS `{$wpdb->prefix}polytrans_logs`");
-            Diagnostics::log("Dropped corrupted logs table");
-
-            // Get charset collate
-            $charset_collate = $wpdb->get_charset_collate();
-
-            // Recreate table with correct structure
-            $recreate_table = $wpdb->prefix . 'polytrans_logs';
-            $sql = "CREATE TABLE {$wpdb->prefix}polytrans_logs (
-                id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-                created_at datetime NOT NULL,
-                level varchar(20) NOT NULL DEFAULT 'info',
-                message text NOT NULL,
-                context text,
-                process_id int(11),
-                source varchar(20),
-                user_id bigint(20) unsigned,
-                post_id bigint(20) unsigned,
-                PRIMARY KEY  (id),
-                KEY level (level),
-                KEY created_at (created_at),
-                KEY source (source),
-                KEY user_id (user_id),
-                KEY post_id (post_id)
-            ) $charset_collate;";
-
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.NotPrepared -- Plugin installation/upgrade, DDL statement
-            $result = $wpdb->query($sql);
-
-            if ($result !== false) {
-                Diagnostics::log("Successfully recreated logs table with correct structure");
-
-                // Try to restore salvageable data
-                if (!empty($backup_data)) {
-                    self::restore_salvageable_data($table_name, $backup_data);
-                }
-            } else {
-                Diagnostics::log("Failed to recreate logs table: " . $wpdb->last_error);
-            }
-        } catch (\Exception $e) {
-            Diagnostics::log("Error during table cleanup and recreation: " . $e->getMessage());
-        }
-    }
-
-    /**
-     * Restore salvageable data to the recreated table
-     * 
-     * @param string $table_name The table name
-     * @param array $backup_data The data to restore
-     * @return void
-     */
-    private static function restore_salvageable_data($table_name, $backup_data)
-    {
-        global $wpdb;
-
-        $restored_count = 0;
-        $failed_count = 0;
-
-        foreach ($backup_data as $row) {
-            try {
-                // Clean and validate the data
-                $clean_data = [
-                    'created_at' => self::clean_datetime_value($row['created_at'] ?? null),
-                    'level' => self::clean_varchar_value($row['level'] ?? 'info', 20),
-                    'message' => self::clean_text_value($row['message'] ?? ''),
-                    'context' => self::clean_text_value($row['context'] ?? null),
-                    'process_id' => self::clean_int_value($row['process_id'] ?? null),
-                    'source' => self::clean_varchar_value($row['source'] ?? null, 20),
-                    'user_id' => self::clean_bigint_value($row['user_id'] ?? null),
-                    'post_id' => self::clean_bigint_value($row['post_id'] ?? null)
-                ];
-
-                // Remove null values for columns that don't allow them
-                if (empty($clean_data['message'])) {
-                    $clean_data['message'] = 'Restored log entry';
-                }
-
-                if (empty($clean_data['created_at'])) {
-                    $clean_data['created_at'] = current_time('mysql');
-                }
-
-                // Insert the cleaned data
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-                $result = $wpdb->insert($table_name, $clean_data);
-
-                if ($result !== false) {
-                    $restored_count++;
-                } else {
-                    $failed_count++;
-                }
-            } catch (\Exception $e) {
-                $failed_count++;
-                Diagnostics::log("Failed to restore log entry: " . $e->getMessage());
-            }
-        }
-
-        Diagnostics::log("Data restoration complete: $restored_count entries restored, $failed_count failed");
-    }
-
-    /**
-     * Ensure all required indexes exist on the table
-     *
-     * @param string $table_name The table name
-     * @return void
-     */
-    private static function ensure_table_indexes($table_name)
-    {
-        global $wpdb;
-
-        // Define expected indexes (index_name => column_name)
-        $indexes = [
-            'level' => 'level',
-            'created_at' => 'created_at',
-            'source' => 'source',
-            'user_id' => 'user_id',
-            'post_id' => 'post_id'
-        ];
-
-        // Get existing indexes
-        $existing_indexes = self::get_table_indexes($table_name);
-
-        foreach ($indexes as $index_name => $column_name) {
-            // Check if index already exists with the same definition
-            if (isset($existing_indexes[$index_name])) {
-                // Index exists - verify it's on the correct column
-                if ($existing_indexes[$index_name] === $column_name) {
-                    // Index exists and matches - skip
-                    continue;
-                } else {
-                    // Index exists but on different column - drop and recreate
-                    Diagnostics::log("Index '$index_name' exists but on wrong column (expected '$column_name', found '{$existing_indexes[$index_name]}'). Recreating.");
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin table maintenance; identifiers cannot be prepared: table from $wpdb->prefix, index name from the hardcoded $indexes map above.
-                    $wpdb->query("ALTER TABLE `{$wpdb->prefix}polytrans_logs` DROP INDEX `$index_name`");
-                }
-            }
-
-            // Add the index
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin table maintenance; identifiers cannot be prepared: table from $wpdb->prefix, index and column names from the hardcoded $indexes map above.
-            $result = $wpdb->query("ALTER TABLE `{$wpdb->prefix}polytrans_logs` ADD INDEX `$index_name` (`$column_name`)");
-            if ($result === false) {
-                Diagnostics::log("Failed to add index '$index_name' on column '$column_name': " . $wpdb->last_error);
-            }
-        }
-    }
-
-    /**
-     * Get existing indexes for a table
-     *
-     * @param string $table_name The table name
-     * @return array Array of index_name => column_name
-     */
-    private static function get_table_indexes($table_name)
-    {
-        global $wpdb;
-        static $indexes_cache = [];
-
-        // Return from cache if available
-        if (isset($indexes_cache[$table_name])) {
-            return $indexes_cache[$table_name];
-        }
-
-        $indexes = [];
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- A table name cannot be a prepared value; it is built from $wpdb->prefix, never from a request. Result cached in $indexes_cache above.
-        $results = $wpdb->get_results("SHOW INDEX FROM `{$table_name}`");
-
-        if ($results) {
-            foreach ($results as $row) {
-                // Skip PRIMARY key
-                if ($row->Key_name === 'PRIMARY') {
-                    continue;
-                }
-                // Store index_name => column_name (for single-column indexes)
-                // If index already exists, it means it's a multi-column index
-                if (!isset($indexes[$row->Key_name])) {
-                    $indexes[$row->Key_name] = $row->Column_name;
-                }
-            }
-        }
-
-        $indexes_cache[$table_name] = $indexes;
-        return $indexes;
-    }
-
-    /**
-     * Build SQL for adding a column
-     * 
-     * @param string $table_name The table name
-     * @param string $column_name The column name
-     * @param array $column_def The column definition
-     * @return string The SQL statement
-     */
-    private static function build_add_column_sql($table_name, $column_name, $column_def)
-    {
-        $sql = "ALTER TABLE `$table_name` ADD COLUMN `$column_name` {$column_def['type']}";
-
-        if ($column_def['null'] === 'NO') {
-            $sql .= ' NOT NULL';
-        }
-
-        if (isset($column_def['default'])) {
-            $sql .= " DEFAULT '{$column_def['default']}'";
-        }
-
-        if (isset($column_def['extra']) && $column_def['extra'] === 'auto_increment') {
-            $sql .= ' AUTO_INCREMENT';
-            if ($column_name === 'id') {
-                $sql .= ' PRIMARY KEY FIRST';
-            }
-        }
-
-        return $sql;
-    }
-
-    /**
-     * Normalize column type for comparison
-     * 
-     * @param string $type The column type
-     * @return string Normalized type
-     */
-    private static function normalize_column_type($type)
-    {
-        // Remove whitespace and convert to lowercase
-        $type = strtolower(trim($type));
-
-        // Handle common variations
-        $type = str_replace([' unsigned', ' signed'], ['_unsigned', '_signed'], $type);
-
-        return $type;
-    }
-
-    /**
-     * Clean datetime value
-     * 
-     * @param mixed $value The value to clean
-     * @return string|null Clean datetime or null
-     */
-    private static function clean_datetime_value($value)
-    {
-        if (empty($value)) {
-            return current_time('mysql');
-        }
-
-        $timestamp = strtotime($value);
-        if ($timestamp === false) {
-            return current_time('mysql');
-        }
-
-        return gmdate('Y-m-d H:i:s', $timestamp);
+        return $created;
     }
 
     /**
@@ -466,51 +90,6 @@ class LogsManager
         }
 
         return substr(sanitize_text_field($value), 0, $max_length);
-    }
-
-    /**
-     * Clean text value
-     * 
-     * @param mixed $value The value to clean
-     * @return string|null Clean text or null
-     */
-    private static function clean_text_value($value)
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        return sanitize_textarea_field($value);
-    }
-
-    /**
-     * Clean integer value
-     * 
-     * @param mixed $value The value to clean
-     * @return int|null Clean integer or null
-     */
-    private static function clean_int_value($value)
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        return intval($value);
-    }
-
-    /**
-     * Clean bigint value
-     * 
-     * @param mixed $value The value to clean
-     * @return int|null Clean bigint or null
-     */
-    private static function clean_bigint_value($value)
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        return intval($value);
     }
 
     /**
@@ -656,8 +235,7 @@ class LogsManager
             return 0;
         }
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from trusted source ($wpdb->prefix)
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from trusted source ($wpdb->prefix)
         $result = $wpdb->query(
             $wpdb->prepare(
                 "DELETE FROM {$wpdb->prefix}polytrans_logs WHERE created_at < %s",
@@ -1045,46 +623,6 @@ class LogsManager
 
         // Return empty array if table doesn't exist or has no columns
         $columns_cache[$table] = [];
-        return [];
-    }
-
-    /**
-     * Get detailed column information for a table
-     *
-     * @param string $table Table name
-     * @return array Array with column details including types
-     */
-    private static function get_table_column_details($table)
-    {
-        global $wpdb;
-        static $details_cache = [];
-
-        // Return from cache if available
-        if (isset($details_cache[$table])) {
-            return $details_cache[$table];
-        }
-
-        // Get detailed column information
-        $column_details = [];
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- A table name cannot be a prepared value; it is built from $wpdb->prefix, never from a request. Result cached in $details_cache above.
-        $cols = $wpdb->get_results("SHOW COLUMNS FROM `{$table}`");
-
-        if ($cols) {
-            foreach ($cols as $col) {
-                $column_details[$col->Field] = [
-                    'type' => $col->Type,
-                    'null' => $col->Null,
-                    'key' => $col->Key,
-                    'default' => $col->Default,
-                    'extra' => $col->Extra
-                ];
-            }
-            $details_cache[$table] = $column_details;
-            return $column_details;
-        }
-
-        // Return empty array if table doesn't exist or has no columns
-        $details_cache[$table] = [];
         return [];
     }
 

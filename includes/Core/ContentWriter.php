@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Decides as whom a translation is written when nobody is logged in.
+ * Decides on whose behalf a translation is written when nobody is logged in.
  *
  * Translations are written by the background loopback or the receiver endpoint, where
  * the current user is nobody. WordPress runs every post write through kses for a user
@@ -22,7 +22,8 @@ if (!defined('ABSPATH')) {
  * if they lack `unfiltered_html`, kses still applies. A logged-in request (an editor
  * running a workflow by hand) keeps its own user.
  *
- * Deciding stays here; the swap itself goes through UserContext::run_as().
+ * Deciding stays here. The write goes through Core\WriteScope, which lifts kses for that
+ * one write when this person has `unfiltered_html`; the current user never changes.
  */
 class ContentWriter
 {

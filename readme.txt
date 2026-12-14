@@ -4,7 +4,7 @@ Tags: translation, multilingual, ai, openai, polylang
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.28.1
+Stable tag: 1.28.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,7 +71,7 @@ Used when Gemini is the selected provider. Requests go to generativelanguage.goo
 
 **OpenRouter (price list only)**
 
-To show an estimated cost per call, the plugin fetches a public model price list from openrouter.ai once and caches it. This request carries no API key, no post content and no site identifier — it is an anonymous read of a public catalogue. No provider publishes prices through its own API, which is why a separate source is used. Cost estimation is the only feature affected if the request fails.
+To show an estimated cost per call, the plugin can fetch a public model price list from openrouter.ai and cache it for a day. This is off by default: nothing is requested until an administrator enables "Download model prices from OpenRouter" under Translations → Settings → Advanced. The request carries no API key, no post content and no site identifier (it sends its own User-Agent, not the WordPress one with the site URL); OpenRouter sees the server's IP address. No provider publishes prices through its own API, which is why a separate source is used. Cost estimation is the only feature affected if the request fails.
 
 * Service: https://openrouter.ai
 * Terms of service: https://openrouter.ai/terms
@@ -138,6 +138,12 @@ Only the content being translated: title, body, excerpt, and SEO metadata if you
 
 == Changelog ==
 
+= 1.28.2 =
+* Workflow attribution only credits the revisions; the plugin no longer switches the current user, and you can name only yourself or a user you may edit.
+* The IP allow-list for the translation endpoints uses the connecting address only, applies to both endpoints, accepts IPv6 and CIDR ranges and has a settings field.
+* Model prices are downloaded from OpenRouter only after you switch on "Cost Estimates" in Advanced settings.
+* Reactivating on MySQL 8 no longer empties the log table. The "Update post slug" workflow action works outside test mode.
+
 = 1.28.1 =
 * Tested up to WordPress 7.2. With WP_DEBUG on, WordPress 7.2 no longer logs a false "wp_kses stripped markup" warning for screens with text areas; the forms themselves were not affected.
 
@@ -203,6 +209,9 @@ Only the content being translated: title, body, excerpt, and SEO metadata if you
 For the complete history see CHANGELOG.md in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.28.2 =
+Model prices are no longer downloaded by default: switch on Advanced → "Cost Estimates" to keep cost estimates. Workflow attribution now only credits revisions.
 
 = 1.19.2 =
 Maintenance release; no runtime behavior changed.

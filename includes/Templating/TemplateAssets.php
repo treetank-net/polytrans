@@ -98,19 +98,6 @@ class TemplateAssets
     }
 
     /**
-     * Add inline script
-     *
-     * @param string $handle Script handle
-     * @param string $data JavaScript code
-     * @param string $position Position (before or after)
-     * @return void
-     */
-    public static function add_inline_script(string $handle, string $data, string $position = 'after'): void
-    {
-        wp_add_inline_script($handle, $data, $position);
-    }
-
-    /**
      * Reset assets (for testing or cleanup)
      *
      * @return void

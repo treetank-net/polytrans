@@ -74,7 +74,10 @@ for ($i = 0; $i < 60; $i++) {
         . ' echo wp_json_encode(["status" => $s, "post" => $t, "title" => $t ? get_the_title($t) : null,'
         . ' "lang" => $t && function_exists("pll_get_post_language") ? pll_get_post_language($t) : null,'
         . ' "marker" => $t ? get_post_meta($t, "smoke_workflow_marker", true) : null,'
-        . ' "content" => $t ? get_post_field("post_content", $t) : null]);');
+        . ' "content" => $t ? get_post_field("post_content", $t) : null,'
+        . ' "post_status" => $t ? get_post_status($t) : null, "slug" => $t ? get_post_field("post_name", $t) : null,'
+        . ' "revision_authors" => $t ? array_values(array_map(static fn ($r) => (int) $r->post_author, wp_get_post_revisions($t))) : [],'
+        . ' "author" => $t ? (int) get_post_field("post_author", $t) : null]);');
     if (($state['status'] ?? '') === 'failed' || (!empty($state['post']) && ($state['marker'] ?? '') !== '')) {
         break;
     }
@@ -113,6 +116,22 @@ if (($state['status'] ?? '') !== 'completed' || empty($state['post'])) {
         smoke_fail('the workflow did not append to the translated post content', 'background translation');
     } else {
         echo "  ✓ embeds kept in the translated post (iframe, script, tweet) after the workflow wrote to it\n";
+    }
+    // The plugin never switches the current user (Core\WriteScope). What the switch used
+    // to provide must still happen: revisions credited to a person, not to user 0, and a
+    // pending post keeping the slug a workflow gave it.
+    $authors = (array) ($state['revision_authors'] ?? []);
+    if ($authors === [] || in_array(0, $authors, true)) {
+        smoke_fail('revisions of the translated post are not credited to a user: ' . json_encode($authors), 'background translation');
+    } else {
+        echo '  ✓ revisions credited to user(s) ' . implode(', ', array_unique($authors)) . ", none to user 0\n";
+    }
+    if (($state['post_status'] ?? '') !== 'pending') {
+        smoke_fail('translated post should be pending, is ' . ($state['post_status'] ?? '?'), 'background translation');
+    } elseif (($state['slug'] ?? '') !== 'smoke-workflow-ok') {
+        smoke_fail('pending translation lost the slug the workflow set (post_name: "' . ($state['slug'] ?? '') . '")', 'background translation');
+    } else {
+        echo "  ✓ pending translation kept the slug the workflow set ({$state['slug']})\n";
     }
 }
 if ($failures) {

@@ -7,6 +7,12 @@
         {{ __('Estimated from OpenRouter\'s price list, since no provider publishes prices through its API. Each figure is what the call would have cost at the prices in force when it ran.', 'treetank-trans') }}
     </p>
 
+    {% if not pricing_enabled %}
+        <div class="notice notice-info inline">
+            <p>{{ __('Cost estimates are off: downloading prices from OpenRouter is disabled. Token counts are still recorded. Enable it under Translations → Settings → Advanced → Cost Estimates.', 'treetank-trans') }}</p>
+        </div>
+    {% endif %}
+
     {% if table_missing %}
         <div class="notice notice-warning">
             <p>{{ __('The usage table does not exist yet. It is created automatically; if this message persists, deactivate and reactivate the plugin.', 'treetank-trans') }}</p>

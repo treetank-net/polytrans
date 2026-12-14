@@ -7,6 +7,7 @@
 
 namespace PolyTrans\Menu;
 
+use PolyTrans\Core\ModelPricing;
 use PolyTrans\Core\UsageRecorder;
 use PolyTrans\Core\UsageReport;
 use PolyTrans\Core\UsageWindow;
@@ -114,6 +115,7 @@ class UsageMenu
             'presets' => UsageWindow::preset_labels(),
             'buckets' => UsageWindow::bucket_labels(),
             'table_missing' => !UsageRecorder::table_exists(),
+            'pricing_enabled' => ModelPricing::catalog_enabled(),
             'totals' => UsageReport::totals($filters),
             'by_model' => UsageReport::by('model', $filters),
             // The language the request was for, so a relay's intermediate hop counts

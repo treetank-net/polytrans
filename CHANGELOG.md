@@ -5,6 +5,37 @@ All notable changes to this plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.2] - 2026-12-14
+
+Fixes for the WordPress.org review of 1.28.1.
+
+### Security
+- The plugin no longer switches the current user. Workflow attribution used to log in
+  the attribution user for the write, lending that user's capabilities to it: an editor
+  could name an administrator. Attribution now only credits the revisions; what the
+  write needs from a person (unfiltered HTML for embeds in background translations,
+  revision author, a pending post's slug) is supplied for that one write by
+  `Core\WriteScope`. Only yourself or a user you may edit can be named as attribution.
+- The endpoints' IP allow-list uses the connecting address (`REMOTE_ADDR`) only; it
+  trusted `X-Forwarded-For`/`Client-IP` before. It now also applies to
+  `/translation/translate`, supports IPv6 and CIDR ranges, and has a settings field
+  (Advanced → "Allowed IP Addresses").
+- Removed the unused `add_inline_script` template helper.
+
+### Changed
+- Downloading model prices from OpenRouter is opt-in (Advanced → "Cost Estimates",
+  off by default). Off, usage is recorded without a cost unless the
+  `polytrans_model_pricing` filter prices it. **Sites that want costs must switch it on.**
+- Bundled Twig updated to 3.31.1.
+
+### Fixed
+- Reactivating the plugin on MySQL 8 dropped and recreated the logs table, keeping
+  at most 1000 rows: MySQL 8 reports `bigint unsigned` without a display width, which
+  the plugin took for a damaged table. The table is now migrated with `dbDelta()` only.
+- The workflow output action "Update post slug" failed with "Unknown action" outside
+  test mode.
+- A translated featured image keeps the original attachment's author.
+
 ## [1.28.1] - 2026-12-10
 
 ### Changed

@@ -214,11 +214,14 @@ class TranslationSettings
         }
         $settings['translation_receiver_secret_method'] = $receiver_secret_method;
         $settings['translation_receiver_secret_custom_header'] = sanitize_text_field(wp_unslash($_POST['translation_receiver_secret_custom_header'] ?? 'x-polytrans-secret'));
+        // Invalid entries are dropped by parse(), so a typo cannot widen the list.
+        $settings[IpAllowList::SETTING] = IpAllowList::parse(sanitize_textarea_field(wp_unslash($_POST['allowed_ips'] ?? '')));
         $settings['edit_link_base_url'] = esc_url_raw(wp_unslash($_POST['edit_link_base_url'] ?? ''));
         $settings['api_timeout'] = absint(wp_unslash($_POST['api_timeout'] ?? 180));
         // Ensure timeout is within reasonable bounds (30-600 seconds)
         $settings['api_timeout'] = max(30, min(600, $settings['api_timeout']));
         $settings['enable_db_logging'] = isset($_POST['enable_db_logging']) ? '1' : '0';
+        $settings[ModelPricing::SETTING_ENABLED] = isset($_POST[ModelPricing::SETTING_ENABLED]) ? '1' : '0';
         $settings['allowed_sources'] = isset($_POST['allowed_sources']) ? array_map('sanitize_text_field', wp_unslash($_POST['allowed_sources'])) : [];
         $settings['allowed_targets'] = isset($_POST['allowed_targets']) ? array_map('sanitize_text_field', wp_unslash($_POST['allowed_targets'])) : [];
         $settings['source_language'] = sanitize_text_field(wp_unslash($_POST['source_language'] ?? 'pl'));
@@ -560,6 +563,7 @@ class TranslationSettings
             'allow_unauthenticated' => EndpointAuth::allows_unauthenticated(),
             'unauthenticated_refused' => EndpointAuth::is_refused($settings),
             'unauthenticated_notice' => EndpointAuth::refusal_message(),
+            'allowed_ips_text' => implode("\n", IpAllowList::parse($settings[IpAllowList::SETTING] ?? [])),
             'revisioned_meta_supported' => RevisionedMeta::is_supported(),
             'revisioned_meta_min_wp' => RevisionedMeta::MIN_WP_VERSION,
         ], false);

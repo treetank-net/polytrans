@@ -432,10 +432,6 @@ class TemplateRenderer
             TemplateAssets::register_localized_data($script_handle, $object_name, $data);
         }, ['is_safe' => ['html']]));
 
-        self::$twig->addFunction(new TwigFunction('add_inline_script', function ($handle, $data, $position = 'after') {
-            TemplateAssets::add_inline_script($handle, $data, $position);
-        }, ['is_safe' => ['html']]));
-
         // Plugin constants
         self::$twig->addFunction(new TwigFunction('polytrans_plugin_url', function () {
             return POLYTRANS_PLUGIN_URL;

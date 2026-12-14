@@ -163,3 +163,41 @@ test('prompt text from a request is never run through a tag-stripping sanitizer'
 
     expect($hits)->toBe([], "Use sanitize_prompt_template() for prompt fields:\n" . implode("\n", $hits));
 });
+
+test('inline scripts only carry data encoded with wp_json_encode()', function () {
+    // The 2026-12 round flagged TemplateAssets::add_inline_script(), a wrapper that
+    // passed any string to wp_add_inline_script(). Inline scripts here only hand data
+    // to an enqueued script, so each call must encode it at the call site.
+    $hits = [];
+    foreach (review_guidelines_shipped_sources() as $path => $source) {
+        $offset = 0;
+        while (preg_match('/(?<![\w$>:])wp_add_inline_script\s*\(/', $source, $m, PREG_OFFSET_CAPTURE, $offset)) {
+            $start = $m[0][1] + strlen($m[0][0]);
+            $depth = 1;
+            $end = $start;
+            for ($i = $start, $n = strlen($source); $i < $n && $depth > 0; $i++) {
+                $depth += $source[$i] === '(' ? 1 : ($source[$i] === ')' ? -1 : 0);
+                $end = $i;
+            }
+            if (!str_contains(substr($source, $start, $end - $start), 'wp_json_encode(')) {
+                $hits[] = $path . ':' . (substr_count(substr($source, 0, $m[0][1]), "\n") + 1);
+            }
+            $offset = $end;
+        }
+    }
+
+    expect($hits)->toBe([]);
+});
+
+test('client addresses never come from forwarding headers', function () {
+    // The receiver's IP allow-list trusted X-Forwarded-For / Client-IP, which the client
+    // writes itself (2026-12 round). Core\IpAllowList reads REMOTE_ADDR only.
+    expect(review_guidelines_matches('/HTTP_(X_FORWARDED_FOR|CLIENT_IP|X_REAL_IP|FORWARDED)\b/'))->toBe([]);
+});
+
+test('plugin tables are migrated with dbDelta(), never dropped', function () {
+    // LogsManager compared column types itself, took MySQL 8's `bigint unsigned` for
+    // corruption and dropped the logs table on reactivation, keeping 1,000 rows
+    // (2026-12 round). Schema changes go through dbDelta(), which only adds.
+    expect(review_guidelines_matches('/\bDROP\s+TABLE\b/i'))->toBe([]);
+});

@@ -4,7 +4,7 @@ namespace PolyTrans\Receiver;
 
 use PolyTrans\Core\ContentWriter;
 use PolyTrans\Core\LogsManager;
-use PolyTrans\Core\UserContext;
+use PolyTrans\Core\WriteScope;
 
 /**
  * Coordinates the translation process by orchestrating all translation managers.
@@ -75,7 +75,7 @@ class TranslationCoordinator
             // write below (insert, then status/author/slug updates) runs the content
             // through kses, which strips iframes and scripts for nobody. See ContentWriter.
             $writer_id = ContentWriter::resolve($original_post_id, $existing_post_id);
-            $new_post_id = UserContext::run_as($writer_id, function () use ($updated_existing, $existing_post_id, $original_post_id, $source_language, $target_language, $translated, $is_ephemeral) {
+            $new_post_id = WriteScope::run($writer_id, $writer_id, function () use ($updated_existing, $existing_post_id, $original_post_id, $source_language, $target_language, $translated, $is_ephemeral) {
                 if ($updated_existing) {
                     return $this->update_existing_translation($existing_post_id, $original_post_id, $source_language, $target_language, $translated);
                 }

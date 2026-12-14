@@ -47,17 +47,17 @@ define('TREETANK_SMOKE_EMBEDS', '<iframe width="560" height="315" src="https://w
  * Canned OpenAI answers for the background translation check (translate.php): the
  * translation step gets the JSON a managed assistant returns, the workflow step a fixed
  * marker its output action writes to post meta. Both API surfaces are answered, so the
- * test does not depend on which one ModelCapabilities routes the model to. The price
- * list (openrouter.ai) is answered empty: calls are then recorded as unpriced.
+ * test does not depend on which one ModelCapabilities routes the model to.
+ *
+ * openrouter.ai is deliberately NOT answered here. Downloading prices is opt-in and off
+ * on this site, so any request to it is a guideline 7 violation, and the
+ * "External requests" check below must see it. Stubbing it is what hid it in 1.28.1.
  */
 add_filter('pre_http_request', static function ($pre, $args, $url) {
     $host = (string) wp_parse_url($url, PHP_URL_HOST);
     $settings = get_option('polytrans_settings', []);
     if (($settings['openai_api_key'] ?? '') !== TREETANK_SMOKE_STUB_KEY) {
         return $pre;
-    }
-    if ($host === 'openrouter.ai') {
-        return ['headers' => [], 'body' => '{"data":[]}', 'response' => ['code' => 200, 'message' => 'OK'], 'cookies' => [], 'filename' => null];
     }
     if ($host !== 'api.openai.com') {
         return $pre;

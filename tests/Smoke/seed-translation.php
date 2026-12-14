@@ -83,6 +83,9 @@ $settings = array_merge($settings, [
     'assistants_mapping' => ['en_to_de' => 'managed_' . $assistant_id],
     'translation_path_rules' => [],
     'notification_timing' => 'after_workflows',
+    // Pending: WordPress blanks the slug of a pending post on every write by a user who
+    // cannot publish it, and the background write has no user (see Core\WriteScope).
+    'de' => ['status' => 'pending', 'reviewer' => 'none'],
 ]);
 update_option('polytrans_settings', $settings);
 
@@ -106,6 +109,10 @@ $result = $storage->save_workflow([
         'output_actions' => [
             [
                 'type' => 'append_to_post_content',
+                'source_variable' => '',
+            ],
+            [
+                'type' => 'update_post_slug',
                 'source_variable' => '',
             ],
             [
