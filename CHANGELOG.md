@@ -5,6 +5,28 @@ All notable changes to this plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.4] - 2026-12-15
+
+### Security
+- TLS certificates of OpenAI, Claude and Gemini were verified only on servers with
+  `WP_ENV=prod`; on any other site provider calls, API key included, went out without
+  certificate checks. They are now always verified. Requests to remote translation
+  endpoints are verified too (filter `polytrans_remote_sslverify` for staging setups
+  without certificates), and requests to the site itself follow core's
+  `https_local_ssl_verify`.
+
+### Changed
+- The Permalink Manager URI of a new translation is saved through Permalink Manager's API,
+  only while it is active, instead of by writing its option. New filter
+  `polytrans_permalink_manager_uri` changes or skips it.
+
+### Added
+- On WordPress 7.0+, a provider without a key in the plugin settings uses the key WordPress
+  keeps for it under Settings → Connectors (or in the `OPENAI_API_KEY`,
+  `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY` environment variables or constants). A key entered
+  in the plugin still takes precedence. The settings screen says where the key comes from
+  and never shows it.
+
 ## [1.28.3] - 2026-12-15
 
 Audit by finding class after the WordPress.org review of 1.28.1, so the next round finds

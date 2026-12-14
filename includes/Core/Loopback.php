@@ -47,6 +47,11 @@ class Loopback
 
         $args['timeout'] = self::TIMEOUT;
         $args['blocking'] = false;
+        // A request to this site: WordPress core's own rule for loopbacks (the same filter
+        // wp-cron and the site health checks use). Off by default, as in core, because a
+        // site's certificate often does not cover 127.0.0.1 or an internal host name.
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core's own filter, applied here exactly as WP_Http does; not a hook of ours to prefix.
+        $args['sslverify'] = apply_filters('https_local_ssl_verify', false);
         if ($host !== '') {
             $args['headers'] = array_merge($args['headers'] ?? [], ['Host' => $host]);
         }

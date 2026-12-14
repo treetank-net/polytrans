@@ -606,7 +606,7 @@ final class WorkflowRefinementService
                 continue;
             }
 
-            $api_key = (string) ($settings[$candidate . '_api_key'] ?? '');
+            $api_key = \PolyTrans\Core\ProviderCredentials::key($candidate . '_api_key', (array) $settings);
             if ($api_key !== '') {
                 return $candidate;
             }

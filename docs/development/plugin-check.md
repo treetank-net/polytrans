@@ -214,11 +214,19 @@ same as writing no annotation at all.
   release that shipped alongside WordPress 7.0, and fires on every provider base URL
   (`api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com`, plus
   `openrouter.ai` in `Core\ModelPricing`). It is a recommendation to move to the core
-  AI Client (`wp_ai_client_prompt()`). We do not: the plugin declares
-  `Requires at least: 6.0`, and the features depend on per-call parameters the core client
-  does not expose — reasoning effort, provider-side assistants and managed prompts, and the
-  raw `usage` block that `Core\UsageRecorder` prices. Adding it as an *additional* provider
-  is the plan once the minimum supported WordPress version can be raised.
+  AI Client (`wp_ai_client_prompt()`). We do not, for now. Checked against WordPress 7.2:
+  - The core client sends nothing by itself. Each provider is a separate plugin
+    (`ai-provider-for-openai`, `-anthropic`, `-google`). Without one, the builder has no
+    model to run.
+  - Usage is normalised to prompt, completion and thought tokens. There is no cached-token
+    count, which `Core\UsageRecorder` needs to price OpenAI and Anthropic calls correctly.
+  - Reasoning effort and other provider parameters go only through provider-specific
+    `customOptions`. Provider-side assistants and managed prompts are not covered.
+  - The plugin declares `Requires at least: 6.0`.
+
+  What 1.28.4 does take from core is the key: `Core\ProviderCredentials` uses the key
+  under Settings → Connectors when the plugin has none. The planned next step is a "WordPress
+  AI" provider next to ours, used for plain chat steps when a provider plugin is active.
 
 ## `Tested up to` is a moving ERROR
 

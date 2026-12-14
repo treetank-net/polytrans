@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: TreeTank Translation Workflows 1.28.3\n"
+"Project-Id-Version: TreeTank Translation Workflows 1.28.4\n"
 "Report-Msgid-Bugs-To: https://github.com/treetank-net/polytrans/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T22:49:07+00:00\n"
+"POT-Creation-Date: 2026-12-14T23:31:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: treetank-trans\n"
@@ -261,32 +261,32 @@ msgstr ""
 msgid "Background process failed: %s"
 msgstr ""
 
-#: includes/Core/BackgroundProcessor.php:379
+#: includes/Core/BackgroundProcessor.php:378
 msgid "Translation failed: Post not found."
 msgstr ""
 
 #. translators: %s: translation provider name
-#: includes/Core/BackgroundProcessor.php:398
+#: includes/Core/BackgroundProcessor.php:397
 #, php-format
 msgid "Starting translation with %s."
 msgstr ""
 
 #. translators: %s: translation provider name
-#: includes/Core/BackgroundProcessor.php:488
+#: includes/Core/BackgroundProcessor.php:487
 #, php-format
 msgid "Translation provider %s not found."
 msgstr ""
 
-#: includes/Core/BackgroundProcessor.php:511
+#: includes/Core/BackgroundProcessor.php:510
 msgid "Unknown translation error."
 msgstr ""
 
-#: includes/Core/BackgroundProcessor.php:548
+#: includes/Core/BackgroundProcessor.php:547
 msgid "Failed to process translation."
 msgstr ""
 
 #. translators: %1$s: edit post URL, %2$d: created post ID
-#: includes/Core/BackgroundProcessor.php:561
+#: includes/Core/BackgroundProcessor.php:560
 #: includes/Core/TranslationExtension.php:473
 #, php-format
 msgid "Translation completed successfully. New post ID: <a href=\"%1$s\">%2$d</a>"
@@ -294,7 +294,7 @@ msgstr ""
 
 #. translators: %s: error message
 #. translators: %s: error message describing why the translation failed
-#: includes/Core/BackgroundProcessor.php:607
+#: includes/Core/BackgroundProcessor.php:606
 #: includes/Core/TranslationExtension.php:358
 #: includes/Receiver/Managers/StatusManager.php:183
 #, php-format
@@ -302,7 +302,7 @@ msgid "Translation failed: %s"
 msgstr ""
 
 #. translators: %s: URL to system logs page
-#: includes/Core/BackgroundProcessor.php:624
+#: includes/Core/BackgroundProcessor.php:623
 #, php-format
 msgid "Process complete. View detailed <a href=\"%s\" target=\"_blank\">system logs</a>."
 msgstr ""
@@ -510,6 +510,24 @@ msgstr ""
 msgid "Translations"
 msgstr ""
 
+#: includes/Core/ProviderCredentials.php:125
+msgid "an environment variable"
+msgstr ""
+
+#: includes/Core/ProviderCredentials.php:128
+msgid "a constant in wp-config.php"
+msgstr ""
+
+#: includes/Core/ProviderCredentials.php:131
+msgid "Settings → Connectors"
+msgstr ""
+
+#. translators: %s: where WordPress keeps the key, e.g. "Settings → Connectors".
+#: includes/Core/ProviderCredentials.php:138
+#, php-format
+msgid "No key entered here: the key WordPress keeps in %s is used. A key entered here takes precedence."
+msgstr ""
+
 #: includes/Core/TranslationExtension.php:136
 msgid "External translation process started."
 msgstr ""
@@ -552,19 +570,19 @@ msgstr ""
 #: includes/Menu/PostprocessingMenu.php:1472
 #: includes/Menu/PostprocessingMenu.php:1546
 #: includes/Menu/PostprocessingMenu.php:1574
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:804
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:845
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1005
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1141
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:808
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:849
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1009
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1145
 msgid "Security check failed."
 msgstr ""
 
 #: includes/Core/TranslationSettings.php:95
 #: includes/Menu/AssistantsMenu.php:940
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:808
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:849
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1009
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1145
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:812
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:853
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1013
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1149
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
@@ -573,7 +591,7 @@ msgid "Provider ID is required."
 msgstr ""
 
 #: includes/Core/TranslationSettings.php:108
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:814
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:818
 msgid "API key is required."
 msgstr ""
 
@@ -591,7 +609,7 @@ msgstr ""
 
 #: includes/Core/TranslationSettings.php:141
 #: includes/Core/TranslationSettings.php:165
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:823
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:827
 msgid "Invalid API key."
 msgstr ""
 
@@ -605,7 +623,7 @@ msgstr ""
 
 #: includes/Core/TranslationSettings.php:163
 #: includes/Menu/SettingsMenu.php:132
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:821
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:825
 msgid "API key is valid!"
 msgstr ""
 
@@ -1270,7 +1288,7 @@ msgid "No models available"
 msgstr ""
 
 #: includes/Menu/SettingsMenu.php:138
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:767
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:771
 msgid "None selected"
 msgstr ""
 
@@ -1901,71 +1919,71 @@ msgstr ""
 msgid "Enter your OpenAI API key. It will be validated before saving."
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:138
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:142
 msgid "Default Model"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:141
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:145
 msgid "Default OpenAI model to use for translations and AI Assistant steps. This can be overridden per workflow step."
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:152
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:156
 msgid "Note:"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:153
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:157
 msgid "Assistant Mapping and Translation Path Rules have been moved to the"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:155
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:159
 msgid "Language Paths"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:157
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:161
 msgid "tab for better organization."
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:295
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:299
 msgid "OpenAI API key is required."
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:302
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:306
 msgid "At least one translation assistant must be configured."
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:374
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:378
 msgid "No language pairs available. Please configure languages first."
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:382
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:386
 msgid "Translation Pair"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:383
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:387
 msgid "Translation Path"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:384
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:388
 msgid "Assistant"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:403
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:407
 msgid "Direct"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:423
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:427
 msgid "Not selected"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:433
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:437
 msgid "No relevant language pairs available. Please check your source/target language selections and OpenAI source language configuration."
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:778
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:782
 msgid "Refresh models from OpenAI API"
 msgstr ""
 
-#: includes/Providers/OpenAI/OpenAISettingsProvider.php:778
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:782
 msgid "Refresh"
 msgstr ""
 
@@ -1997,102 +2015,102 @@ msgstr ""
 msgid "Translation successfully created with post ID %d"
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:168
+#: includes/Scheduler/TranslationHandler.php:169
 msgid "Translation scheduled."
 msgstr ""
 
 #. translators: %s: transport mode (internal or external)
-#: includes/Scheduler/TranslationHandler.php:223
+#: includes/Scheduler/TranslationHandler.php:224
 #, php-format
 msgid "Translation process scheduled (mode: %s)."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:257
+#: includes/Scheduler/TranslationHandler.php:258
 msgid "Spawning background process for translation."
 msgstr ""
 
 #. translators: %s: URL to the logs page
-#: includes/Scheduler/TranslationHandler.php:280
+#: includes/Scheduler/TranslationHandler.php:281
 #, php-format
 msgid "Translation request queued in background process. <a href=\"%s\" target=\"_blank\">View logs</a> for more details."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:293
+#: includes/Scheduler/TranslationHandler.php:294
 msgid "Failed to start background process. Please check server configuration."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:321
+#: includes/Scheduler/TranslationHandler.php:322
 msgid "Failed to send translation request: No translation endpoint configured."
 msgstr ""
 
 #. translators: %s: translation endpoint URL
-#: includes/Scheduler/TranslationHandler.php:342
+#: includes/Scheduler/TranslationHandler.php:343
 #, php-format
 msgid "Sending translation request to external endpoint: %s"
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:351
+#: includes/Scheduler/TranslationHandler.php:352
 msgid "Failed to send translation request: Post not found."
 msgstr ""
 
 #. translators: %1$d: number of context articles, %2$s: target language code
-#: includes/Scheduler/TranslationHandler.php:402
+#: includes/Scheduler/TranslationHandler.php:403
 #, php-format
 msgid "Payload includes: source article + %1$d context articles in %2$s"
 msgstr ""
 
 #. translators: %s: target language code
-#: includes/Scheduler/TranslationHandler.php:418
+#: includes/Scheduler/TranslationHandler.php:419
 #, php-format
 msgid "No context articles found in %s - sending only source article"
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:504
+#: includes/Scheduler/TranslationHandler.php:505
 msgid "Translation request sent successfully to external endpoint. Awaiting response."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:521
+#: includes/Scheduler/TranslationHandler.php:522
 msgid "Cannot translate: the post does not exist."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:528
+#: includes/Scheduler/TranslationHandler.php:529
 msgid "another user"
 msgstr ""
 
 #. translators: %s: display name of the user currently editing the post
-#: includes/Scheduler/TranslationHandler.php:530
+#: includes/Scheduler/TranslationHandler.php:531
 #, php-format
 msgid "Cannot translate: the post is currently being edited by %s."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:540
+#: includes/Scheduler/TranslationHandler.php:541
 msgid "Cannot translate: the article has unsaved changes. Please save the post first."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:547
+#: includes/Scheduler/TranslationHandler.php:548
 msgid "Cannot translate: the article has unsaved changes or is marked as dirty."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:558
+#: includes/Scheduler/TranslationHandler.php:559
 msgid "Please select at least one target language for regional translation."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:565
+#: includes/Scheduler/TranslationHandler.php:566
 msgid "Invalid target language(s) selected."
 msgstr ""
 
-#: includes/Scheduler/TranslationHandler.php:751
+#: includes/Scheduler/TranslationHandler.php:752
 msgid "Translation retry initiated by user."
 msgstr ""
 
 #. translators: %s: uppercase language code
-#: includes/Scheduler/TranslationHandler.php:770
+#: includes/Scheduler/TranslationHandler.php:771
 #, php-format
 msgid "Translation retry started for %s"
 msgstr ""
 
 #. translators: %d: number of hours of inactivity
-#: includes/Scheduler/TranslationHandler.php:837
+#: includes/Scheduler/TranslationHandler.php:838
 #, php-format
 msgid "Translation automatically marked as failed after %d hours of inactivity."
 msgstr ""

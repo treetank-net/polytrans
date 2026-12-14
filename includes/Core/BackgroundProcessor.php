@@ -284,7 +284,6 @@ class BackgroundProcessor
         // Earlier versions fell back to file_get_contents() and raw cURL, which the
         // plugin guidelines forbid; a failed wp_remote_post() is reported, not retried.
         $response = Loopback::post($url, [
-            'sslverify' => false, // Don't verify SSL for local requests
             'headers' => [
                 'X-Polytrans-BG' => 'Processing',
                 'User-Agent' => 'PolyTrans Background Process'

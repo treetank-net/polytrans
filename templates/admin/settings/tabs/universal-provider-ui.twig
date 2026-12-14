@@ -39,6 +39,9 @@
             </div>
             <div data-provider="{{ provider_id|esc_attr }}" data-field="validation-message" style="margin-top:0.5em;"></div>
             <small>{{ __('Enter your %s API key. It will be validated before saving.', 'treetank-trans')|format(settings_provider.get_tab_label())|esc_html }}</small>
+            {% if connector_notice %}
+                <p class="description polytrans-connector-key-notice">{{ connector_notice|esc_html }}</p>
+            {% endif %}
         </div>
     {% endif %}
     

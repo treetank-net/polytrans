@@ -173,10 +173,15 @@ class TranslationCoordinator
             $wpdb->update($wpdb->posts, ['post_name' => $sanitized_slug], ['ID' => $new_post_id]);
             clean_post_cache($new_post_id);
 
-            // Update Permalink Manager URI if active — replace last URI segment with translated slug
-            $pm_uris = get_option('permalink-manager-uris');
-            if ($pm_uris !== false && isset($pm_uris[$original_post_id])) {
-                $original_parts = explode('/', $pm_uris[$original_post_id]);
+            // Permalink Manager keeps its own URI per post. When the original has a custom one,
+            // give the translation the same shape with the translated slug — through Permalink
+            // Manager's API, never by writing its option, and only while it is active.
+            $pm_api = 'Permalink_Manager_URI_Functions';
+            $original_uri = (class_exists($pm_api) && method_exists($pm_api, 'get_single_uri') && method_exists($pm_api, 'save_single_uri'))
+                ? (string) $pm_api::get_single_uri($original_post_id, false, true)
+                : '';
+            if ($original_uri !== '') {
+                $original_parts = explode('/', $original_uri);
                 $original_parts[count($original_parts) - 1] = $sanitized_slug;
 
                 // Swap language prefix only if original URI already has one (Polylang adds prefix automatically)
@@ -205,12 +210,24 @@ class TranslationCoordinator
                     }
                 }
 
-                $pm_uris[$new_post_id] = implode('/', $original_parts);
-                update_option('permalink-manager-uris', $pm_uris, false);
+                /**
+                 * Filters the Permalink Manager URI given to a new translation.
+                 *
+                 * Return an empty string to leave the translation's URI to Permalink Manager.
+                 *
+                 * @param string $uri              URI built from the original's, with the translated slug.
+                 * @param int    $new_post_id      The translation.
+                 * @param int    $original_post_id The original post.
+                 * @param string $original_uri     The original's Permalink Manager URI.
+                 */
+                $translated_uri = (string) apply_filters('polytrans_permalink_manager_uri', implode('/', $original_parts), $new_post_id, $original_post_id, $original_uri);
+                if ($translated_uri !== '') {
+                    $pm_api::save_single_uri($new_post_id, $translated_uri, false, true);
+                }
 
                 LogsManager::log("Set translated slug to '{$sanitized_slug}' for post {$new_post_id}", "info", [
                     'source' => 'translation_coordinator',
-                    'permalink_manager_uri' => $pm_uris[$new_post_id],
+                    'permalink_manager_uri' => $translated_uri,
                 ]);
             } else {
                 LogsManager::log("Set translated slug to '{$sanitized_slug}' for post {$new_post_id}", "info", [

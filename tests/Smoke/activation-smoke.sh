@@ -67,6 +67,11 @@ cp "$TOOLS/crawl.php" "$TOOLS/smoke-lib.php" "$TOOLS/smoke-observer.php" "$TOOLS
 # inside-container.sh activates Polylang for the background translation afterwards.
 curl -fsSL -o "$WORK/tools/polylang.zip" "https://downloads.wordpress.org/plugin/polylang.${POLYLANG_VERSION}.zip"
 unzip -q "$WORK/tools/polylang.zip" -d "$WORK/site/wp-content/plugins/"
+# Permalink Manager: a translation gets the original's custom URI with the translated slug,
+# written through its API (TranslationCoordinator::apply_translated_slug).
+PERMALINK_MANAGER_VERSION="2.6.3"
+curl -fsSL -o "$WORK/tools/permalink-manager.zip" "https://downloads.wordpress.org/plugin/permalink-manager.${PERMALINK_MANAGER_VERSION}.zip"
+unzip -q "$WORK/tools/permalink-manager.zip" -d "$WORK/site/wp-content/plugins/"
 
 docker network create "$NET" >/dev/null
 case "$SMOKE_DB" in

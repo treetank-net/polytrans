@@ -927,7 +927,7 @@ class PostprocessingMenu
 
         // Use the universal endpoint logic - call it directly
         $settings = get_option('polytrans_settings', []);
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         
         // Get grouped assistants using the same logic as polytrans_load_assistants endpoint
         $grouped_assistants = [
@@ -1096,7 +1096,7 @@ class PostprocessingMenu
                         $api_key_configured = false;
                         
                         if (!empty($api_key_setting)) {
-                            $api_key = $settings[$api_key_setting] ?? '';
+                            $api_key = \PolyTrans\Core\ProviderCredentials::key($api_key_setting, (array) $settings);
                             $api_key_configured = !empty($api_key);
                         }
                         
@@ -1116,7 +1116,7 @@ class PostprocessingMenu
         // Fallback to hardcoded list if no providers found
         if (empty($chat_providers)) {
             // Check OpenAI specifically
-            $openai_key = $settings['openai_api_key'] ?? '';
+            $openai_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
             if (!empty($openai_key)) {
                 $chat_providers['openai'] = [
                     'id' => 'openai',

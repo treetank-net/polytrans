@@ -4,7 +4,7 @@
  * Plugin Name: TreeTank Translation Workflows
  * Plugin URI: https://github.com/treetank-net/polytrans
  * Description: Advanced multilingual translation management system with AI-powered translation, scheduling, and review workflow
- * Version: 1.28.3
+ * Version: 1.28.4
  * Author: treetank
  * Author URI: https://treetank.net
  * Text Domain: treetank-trans
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('POLYTRANS_VERSION', '1.28.3');
+define('POLYTRANS_VERSION', '1.28.4');
 define('POLYTRANS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('POLYTRANS_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('POLYTRANS_PLUGIN_FILE', __FILE__);
@@ -67,7 +67,7 @@ add_action('polytrans_register_providers', function($registry) {
 add_filter('polytrans_chat_client_factory_create', function($client, $provider_id, $settings) {
     // OpenAI chat client
     if ($provider_id === 'openai' && $client === null) {
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         if (!empty($api_key)) {
             // Class is autoloaded via PSR-4, no require_once needed
             return new \PolyTrans\Providers\OpenAI\OpenAIChatClientAdapter($api_key);
@@ -76,7 +76,7 @@ add_filter('polytrans_chat_client_factory_create', function($client, $provider_i
     
     // Claude chat client
     if ($provider_id === 'claude' && $client === null) {
-        $api_key = $settings['claude_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('claude_api_key', (array) $settings);
         if (!empty($api_key)) {
             return new \PolyTrans\Providers\Claude\ClaudeChatClientAdapter($api_key);
         }
@@ -84,7 +84,7 @@ add_filter('polytrans_chat_client_factory_create', function($client, $provider_i
     
     // Gemini chat client
     if ($provider_id === 'gemini' && $client === null) {
-        $api_key = $settings['gemini_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('gemini_api_key', (array) $settings);
         if (!empty($api_key)) {
             return new \PolyTrans\Providers\Gemini\GeminiChatClientAdapter($api_key);
         }

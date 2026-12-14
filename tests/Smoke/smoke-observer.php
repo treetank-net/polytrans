@@ -56,7 +56,8 @@ define('TREETANK_SMOKE_EMBEDS', '<iframe width="560" height="315" src="https://w
 add_filter('pre_http_request', static function ($pre, $args, $url) {
     $host = (string) wp_parse_url($url, PHP_URL_HOST);
     $settings = get_option('polytrans_settings', []);
-    if (($settings['openai_api_key'] ?? '') !== TREETANK_SMOKE_STUB_KEY) {
+    if (($settings['openai_api_key'] ?? '') !== TREETANK_SMOKE_STUB_KEY
+        && get_option('connectors_ai_openai_api_key', '') !== TREETANK_SMOKE_STUB_KEY) {
         return $pre;
     }
     if ($host !== 'api.openai.com') {
@@ -74,7 +75,7 @@ add_filter('pre_http_request', static function ($pre, $args, $url) {
 
     $request = is_string($args['body'] ?? null) ? $args['body'] : wp_json_encode($args['body'] ?? '');
     $text = strpos($request, 'SMOKE-TRANSLATE') !== false
-        ? wp_json_encode(['title' => 'Smoke Beitrag', 'content' => '<p>Hallo vom Smoke-Test.</p>' . TREETANK_SMOKE_EMBEDS, 'excerpt' => 'Smoke Auszug'])
+        ? wp_json_encode(['title' => 'Smoke Beitrag', 'slug' => 'smoke-beitrag', 'content' => '<p>Hallo vom Smoke-Test.</p>' . TREETANK_SMOKE_EMBEDS, 'excerpt' => 'Smoke Auszug'])
         : 'smoke-workflow-ok';
     file_put_contents(TREETANK_SMOKE_DIR . '/openai-stub.log', $url . ' ' . (strpos($request, 'SMOKE-TRANSLATE') !== false ? 'translate' : 'other') . "\n", FILE_APPEND);
 

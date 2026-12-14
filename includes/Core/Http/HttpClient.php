@@ -27,7 +27,7 @@ class HttpClient
      * 
      * @param string $base_url Base URL for all requests (optional)
      * @param int $default_timeout Default timeout in seconds (default: 30)
-     * @param bool $default_sslverify Default SSL verification (default: true, false in dev)
+     * @param bool $default_sslverify Default SSL verification (default: true)
      */
     public function __construct($base_url = '', $default_timeout = 30, $default_sslverify = null)
     {
@@ -35,12 +35,8 @@ class HttpClient
         $this->default_headers = [];
         $this->default_timeout = $default_timeout;
         
-        // Auto-detect SSL verification based on environment
-        if ($default_sslverify === null) {
-            $this->default_sslverify = (getenv('WP_ENV') === 'prod' || getenv('WP_ENV') === 'production');
-        } else {
-            $this->default_sslverify = $default_sslverify;
-        }
+        // Provider APIs carry the API key: the certificate is always verified.
+        $this->default_sslverify = $default_sslverify === null ? true : (bool) $default_sslverify;
     }
 
     /**

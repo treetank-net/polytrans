@@ -395,7 +395,7 @@ class AssistantsMenu
             $assistant['unavailable_reason'] = AssistantAvailability::unavailable_reason(
                 $assistant,
                 is_array($enabled_providers) ? $enabled_providers : [],
-                (string) ($settings['openai_api_key'] ?? ''),
+                \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings),
                 $provider_names
             );
         }
@@ -838,7 +838,7 @@ class AssistantsMenu
                     if ($force_refresh) {
                         // Clear cache for this provider before loading
                         $api_key_setting = $this->get_api_key_setting_key($provider_id);
-                        $api_key = $settings[$api_key_setting] ?? '';
+                        $api_key = \PolyTrans\Core\ProviderCredentials::key($api_key_setting, (array) $settings);
                         if (!empty($api_key)) {
                             $cache_key = 'polytrans_' . $provider_id . '_models_' . md5($api_key);
                             delete_transient($cache_key);

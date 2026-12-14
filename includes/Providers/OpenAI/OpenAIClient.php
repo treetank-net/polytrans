@@ -496,7 +496,7 @@ class OpenAIClient
     public static function from_settings()
     {
         $settings = get_option('polytrans_settings', []);
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
 
         if (empty($api_key)) {
             return null;

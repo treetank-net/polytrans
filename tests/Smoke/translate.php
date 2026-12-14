@@ -77,7 +77,9 @@ for ($i = 0; $i < 60; $i++) {
         . ' "content" => $t ? get_post_field("post_content", $t) : null,'
         . ' "post_status" => $t ? get_post_status($t) : null, "slug" => $t ? get_post_field("post_name", $t) : null,'
         . ' "revision_authors" => $t ? array_values(array_map(static fn ($r) => (int) $r->post_author, wp_get_post_revisions($t))) : [],'
-        . ' "author" => $t ? (int) get_post_field("post_author", $t) : null]);');
+        . ' "author" => $t ? (int) get_post_field("post_author", $t) : null,'
+        . ' "pm_uri" => $t && class_exists("Permalink_Manager_URI_Functions") ? Permalink_Manager_URI_Functions::get_single_uri($t, false, true) : null,'
+        . ' "pm_raw_option_keys" => array_keys((array) get_option("permalink-manager-uris", []))]);');
     if (($state['status'] ?? '') === 'failed' || (!empty($state['post']) && ($state['marker'] ?? '') !== '')) {
         break;
     }
@@ -94,6 +96,12 @@ if (($state['status'] ?? '') !== 'completed' || empty($state['post'])) {
     echo "  ✓ translated in the background: post {$state['post']} \"{$state['title']}\" ({$state['lang']})\n";
     if (($state['lang'] ?? '') !== 'de') {
         smoke_fail('translated post is not assigned to Polylang language de', 'background translation');
+    }
+    // Saved through Permalink Manager's API, so it is in its option and its runtime copy.
+    if (($state['pm_uri'] ?? null) !== 'de/smoke-custom/smoke-beitrag' || !in_array((int) $state['post'], array_map('intval', $state['pm_raw_option_keys'] ?? []), true)) {
+        smoke_fail('Permalink Manager URI of the translation: ' . var_export($state['pm_uri'] ?? null, true) . ' (expected de/smoke-custom/smoke-beitrag)', 'background translation');
+    } else {
+        echo "  ✓ Permalink Manager URI follows the original's: {$state['pm_uri']}\n";
     }
     if (($state['marker'] ?? '') !== 'smoke-workflow-ok') {
         smoke_fail('the workflow triggered on translation completion did not run (no smoke_workflow_marker on the translated post)', 'background translation');

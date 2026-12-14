@@ -81,7 +81,7 @@ fi
 # smoke-observer.php). The dispatch always reports success; only the result shows
 # whether the background endpoint ran and the workflow hooks were in place.
 echo "Background translation (Polylang ${POLYLANG_VERSION:-?})"
-if $WP plugin activate polylang --quiet; then
+if $WP plugin activate polylang permalink-manager --quiet; then
     if SOURCE_POST=$($WP eval-file /smoke-tools/seed-translation.php); then
         php /smoke-tools/translate.php "$SITE_URL" "$SMOKE" "$SOURCE_POST" || FAIL=1
         echo "Privileges (editor vs administrator, over admin-ajax)"
@@ -135,7 +135,7 @@ echo "debug.log (WP_DEBUG)"
 # the marker): a fresh core on its supported PHP logs nothing, an old one plenty.
 PATTERN="PHP (Fatal error|Parse error|Warning|Notice|Deprecated)|Uncaught|called <strong>incorrectly</strong>|is <strong>deprecated</strong>|wp_kses stripped markup|WordPress database error"
 # Polylang's own messages are not ours to fix (it is active only for the last check).
-normalize() { grep -E "$PATTERN" | grep -v '/plugins/polylang/' | sed 's/^\[[^]]*\] //' | sort -u; }
+normalize() { grep -E "$PATTERN" | grep -v '/plugins/polylang/\|/plugins/permalink-manager/' | sed 's/^\[[^]]*\] //' | sort -u; }
 sed '/=== TREETANK SMOKE: ACTIVATION ===/,$d' "$SMOKE/debug.log" | normalize > "$SMOKE/debug-baseline.log"
 sed -n '/=== TREETANK SMOKE: ACTIVATION ===/,$p' "$SMOKE/debug.log" | normalize > "$SMOKE/debug-after.log"
 comm -13 "$SMOKE/debug-baseline.log" "$SMOKE/debug-after.log" > "$SMOKE/debug-errors.log"

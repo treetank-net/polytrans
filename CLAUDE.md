@@ -256,6 +256,13 @@ only those; workflow variables carry no e-mail address, admin URL or plugin list
 with are random and bound to the user who started the job (`WorkflowManager::start_job()`),
 never `uniqid()`.
 
+TLS is never switched off in code (`TransportAndForeignDataTest`): provider APIs are
+always verified (`Http\HttpClient`), loopbacks follow core's `https_local_ssl_verify`
+(`Core\Loopback`), remote endpoints `polytrans_remote_sslverify` (`Core\RemoteEndpoint`).
+Until 1.28.4 a `WP_ENV=prod` check left verification off on every ordinary site. Another
+plugin's data is changed only through that plugin's API (Permalink Manager:
+`save_single_uri()`), never by writing its option.
+
 The plugin writes nothing into its own directory at runtime: Twig runs without a file
 cache, and the smoke test fails on any file newer than activation under the plugin dir.
 Schema checks run once per stored schema version, not on every `admin_init`.
@@ -417,7 +424,7 @@ only names from its allow-list — the dashboard passes request input into it.
 
 ### Cross-cutting single-entry-point classes
 
-Five things in this plugin exist in exactly one place, each enforced by a test in
+Six things in this plugin exist in exactly one place, each enforced by a test in
 `tests/Architecture/`. They were consolidated during the WordPress.org review rounds,
 because the scattered versions were what the reviewer kept finding.
 
@@ -428,6 +435,7 @@ because the scattered versions were what the reviewer kept finding.
 | Sanitising prompts and workflow payloads | `Core\InputSanitizer` + the callable form in `includes/Core/sanitizers.php` | `phpcs.xml`, `InputSanitizerTest` |
 | Deciding whether unauthenticated endpoints are open | `Core\EndpointAuth` | `EndpointAuthTest` |
 | The client address for the endpoints' IP allow-list (`REMOTE_ADDR` only, never forwarding headers) | `Core\IpAllowList` | `ReviewGuidelinesTest`, `IpAllowListTest` |
+| A provider's API key in effect: the plugin's own, else the one WordPress 7.0+ keeps under Settings → Connectors (env → constant → option) | `Core\ProviderCredentials::key()` | `ProviderCredentialsTest` (Architecture + Unit), smoke on WP 7.x runs with the key only in Connectors |
 
 `error_log()` outside `Diagnostics` fails a test; the sole exception is `Bootstrap.php`,
 which reports a missing Composer autoloader and therefore cannot use an autoloaded class.

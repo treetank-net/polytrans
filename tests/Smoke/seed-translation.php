@@ -55,6 +55,11 @@ if (is_wp_error($post_id) || !$post_id) {
     exit(1);
 }
 pll_set_post_language($post_id, 'en');
+// A custom Permalink Manager URI on the original; translate.php expects its shape, with the
+// language and the translated slug, on the translation.
+if (class_exists('Permalink_Manager_URI_Functions')) {
+    Permalink_Manager_URI_Functions::save_single_uri($post_id, 'en/smoke-custom/smoke-source', false, true);
+}
 
 $assistant_id = \PolyTrans\Assistants\AssistantManager::create_assistant([
     'name' => 'Smoke translator',
@@ -64,19 +69,30 @@ $assistant_id = \PolyTrans\Assistants\AssistantManager::create_assistant([
     'user_message_template' => "Title: {{ translated.title }}\nContent: {{ translated.content }}",
     'api_parameters' => '{"model":"gpt-4o-mini"}',
     'expected_format' => 'json',
-    'expected_output_schema' => '{"title":"string","content":"string","excerpt":"string"}',
+    'expected_output_schema' => '{"title":"string","content":"string","excerpt":"string","slug":"string"}',
 ]);
 if (is_wp_error($assistant_id)) {
     fwrite(STDERR, 'create_assistant: ' . $assistant_id->get_error_message() . ' ' . wp_json_encode($assistant_id->get_error_data()) . "\n");
     exit(1);
 }
 
+// WordPress 7.0+ keeps provider keys under Settings → Connectors, and the plugin uses that
+// key when it has none of its own (Core\ProviderCredentials). There, the whole run —
+// translation, workflow, manual execution — works with the key only in Connectors; the stub
+// answers only requests that carry it. Older WordPress gets the key in the plugin settings.
+$connector = function_exists('wp_get_connector') ? wp_get_connector('openai') : null;
+$connector_option = is_array($connector) ? (string) ($connector['authentication']['setting_name'] ?? '') : '';
+if ($connector_option !== '') {
+    update_option($connector_option, TREETANK_SMOKE_STUB_KEY);
+}
+file_put_contents(TREETANK_SMOKE_DIR . '/key-source.txt', $connector_option !== '' ? 'connectors' : 'plugin');
+
 $settings = get_option('polytrans_settings', []);
 $settings = array_merge($settings, [
     'translation_transport_mode' => 'internal',
     'translation_provider' => 'openai',
     'enabled_translation_providers' => ['openai'],
-    'openai_api_key' => TREETANK_SMOKE_STUB_KEY,
+    'openai_api_key' => $connector_option !== '' ? '' : TREETANK_SMOKE_STUB_KEY,
     'openai_model' => 'gpt-4o-mini',
     'allowed_sources' => ['en'],
     'allowed_targets' => ['de'],

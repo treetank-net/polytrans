@@ -405,7 +405,7 @@ class TranslationExtension
             ],
             'body' => wp_json_encode($payload),
             'timeout' => 30,
-            'sslverify' => (getenv('WP_ENV') === 'prod') ? true : false,
+            'sslverify' => RemoteEndpoint::sslverify($endpoint),
         ];
 
         if ($secret && $secret_method !== 'none') {

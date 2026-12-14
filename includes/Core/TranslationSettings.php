@@ -706,6 +706,7 @@ class TranslationSettings
             'provider_id' => $provider_id,
             'settings_provider' => $settings_provider,
             'settings' => $settings,
+            'connector_notice' => ProviderCredentials::connector_notice($provider_id . '_api_key', (array) $settings),
             'reasoning_effort_html' => \PolyTrans\Providers\ReasoningEffortField::get_html(
                 $provider_id,
                 (string) ($settings[$provider_id . '_model'] ?? ''),

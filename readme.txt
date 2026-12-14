@@ -4,7 +4,7 @@ Tags: translation, multilingual, ai, openai, polylang
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.28.3
+Stable tag: 1.28.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -148,6 +148,11 @@ The post being translated or edited — its text, SEO fields and featured image 
 6. Translation log viewer
 
 == Changelog ==
+
+= 1.28.4 =
+* Security: TLS certificates of the AI providers and of remote translation endpoints are always verified.
+* Permalink Manager URIs of translations are saved through Permalink Manager's own API.
+* On WordPress 7.0+, the API key saved under Settings → Connectors (or set as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY` in wp-config.php) is used when no key is entered in the plugin.
 
 = 1.28.3 =
 * Security: creating, testing and changing workflows requires administrator rights (`manage_options`); running a saved workflow still needs only permission to edit the post.

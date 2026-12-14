@@ -162,7 +162,7 @@ class PathValidator
                     
                     // Check if provider requires API key and if it's configured
                     if (!empty($manifest['api_key_setting'])) {
-                        $api_key = $settings[$manifest['api_key_setting']] ?? '';
+                        $api_key = \PolyTrans\Core\ProviderCredentials::key($manifest['api_key_setting'], (array) $settings);
                         
                         if (empty($api_key)) {
                             $provider_name = $provider->get_name();

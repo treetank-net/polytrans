@@ -50,7 +50,7 @@ class OpenAIProvider implements TranslationProviderInterface
      */
     public function is_configured(array $settings)
     {
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         $assistants = $settings['openai_assistants'] ?? [];
 
         // Check if we have an API key and at least one assistant configured
@@ -121,7 +121,7 @@ class OpenAIProvider implements TranslationProviderInterface
     {
         LogsManager::log("OpenAI: translating from $source_lang to $target_lang", "info");
 
-        $openai_api_key = $settings['openai_api_key'] ?? '';
+        $openai_api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         $openai_assistants = $settings['openai_assistants'] ?? [];
         $openai_path_rules = $settings['openai_path_rules'] ?? [];
 

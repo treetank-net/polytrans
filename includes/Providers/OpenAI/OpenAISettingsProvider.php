@@ -84,7 +84,7 @@ class OpenAISettingsProvider implements SettingsProviderInterface
      */
     public function render_settings_ui(array $settings, array $languages, array $language_names)
     {
-        $openai_api_key = $settings['openai_api_key'] ?? '';
+        $openai_api_key = $settings['openai_api_key'] ?? ''; // Own key only: a Connectors key never reaches the form.
         $openai_source_language = $settings['openai_source_language'] ?? ($languages[0] ?? 'en');
         $openai_assistants = $settings['openai_assistants'] ?? [];
         $openai_path_rules = $settings['openai_path_rules'] ?? [
@@ -131,6 +131,10 @@ class OpenAISettingsProvider implements SettingsProviderInterface
                 </div>
                 <div data-provider="openai" data-field="validation-message" id="openai-validation-message" style="margin-top:0.5em;"></div>
                 <small><?php esc_html_e('Enter your OpenAI API key. It will be validated before saving.', 'treetank-trans'); ?></small>
+                <?php $connector_notice = \PolyTrans\Core\ProviderCredentials::connector_notice('openai_api_key', $settings); ?>
+                <?php if ($connector_notice !== '') : ?>
+                    <p class="description polytrans-connector-key-notice"><?php echo esc_html($connector_notice); ?></p>
+                <?php endif; ?>
             </div>
 
             <!-- Model Selection Section -->
@@ -263,7 +267,7 @@ class OpenAISettingsProvider implements SettingsProviderInterface
      */
     public function is_configured(array $settings)
     {
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         $assistants = $settings['openai_assistants'] ?? [];
 
         // Check if we have an API key and at least one assistant configured
@@ -288,7 +292,7 @@ class OpenAISettingsProvider implements SettingsProviderInterface
      */
     public function get_configuration_status(array $settings)
     {
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         $assistants = $settings['openai_assistants'] ?? [];
 
         if (empty($api_key)) {
@@ -477,7 +481,7 @@ class OpenAISettingsProvider implements SettingsProviderInterface
     {
         if (empty($api_key)) {
             $settings = get_option('polytrans_settings', []);
-            $api_key = $settings['openai_api_key'] ?? '';
+            $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         }
 
         if (empty($api_key)) {
@@ -853,7 +857,7 @@ class OpenAISettingsProvider implements SettingsProviderInterface
         $api_key = sanitize_text_field(wp_unslash($_POST['api_key'] ?? ''));
         $settings = get_option('polytrans_settings', []);
         if (empty($api_key)) {
-            $api_key = $settings['openai_api_key'] ?? '';
+            $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         }
 
         // Check if managed assistants should be excluded (for workflow predefined assistant step)
@@ -1038,7 +1042,7 @@ class OpenAISettingsProvider implements SettingsProviderInterface
      */
     public function load_assistants(array $settings): array
     {
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         
         if (empty($api_key)) {
             return [];
@@ -1081,7 +1085,7 @@ class OpenAISettingsProvider implements SettingsProviderInterface
      */
     public function load_models(array $settings): array
     {
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         
         if (empty($api_key)) {
             return [];
@@ -1109,7 +1113,7 @@ class OpenAISettingsProvider implements SettingsProviderInterface
      */
     public function get_provider_manifest(array $settings)
     {
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
         
         return [
             'provider_id' => 'openai',

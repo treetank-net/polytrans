@@ -383,7 +383,7 @@ class AiAssistantStep implements WorkflowStepInterface
             return false;
         }
         
-        $api_key = $polytrans_settings[$api_key_setting] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key($api_key_setting, (array) $polytrans_settings);
         if (empty($api_key)) {
             return false;
         }
@@ -461,7 +461,7 @@ class AiAssistantStep implements WorkflowStepInterface
                         // Check if API key is configured
                         $api_key_setting = $manifest['api_key_setting'] ?? '';
                         if (!empty($api_key_setting)) {
-                            $api_key = $settings[$api_key_setting] ?? '';
+                            $api_key = \PolyTrans\Core\ProviderCredentials::key($api_key_setting, (array) $settings);
                             if (!empty($api_key)) {
                                 $chat_providers[] = $provider_id;
                             }

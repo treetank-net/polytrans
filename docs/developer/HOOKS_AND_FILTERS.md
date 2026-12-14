@@ -329,6 +329,32 @@ add_filter('polytrans_validate_api_key_my_provider', function($is_valid, $api_ke
 
 ---
 
+### `polytrans_permalink_manager_uri`
+
+When Permalink Manager is active and the original post has a custom URI, a new
+translation gets the same URI shape: the language prefix and category slugs swapped for
+the translated ones, the last segment replaced by the translated slug. The URI is saved
+through Permalink Manager's own API (`Permalink_Manager_URI_Functions::save_single_uri()`).
+
+```php
+add_filter('polytrans_permalink_manager_uri', function (string $uri, int $new_post_id, int $original_post_id, string $original_uri) {
+    return ''; // leave the translation's URI to Permalink Manager
+}, 10, 4);
+```
+
+### `polytrans_remote_sslverify`
+
+Whether to verify the TLS certificate of a remote translation endpoint (multi-server
+mode). Default `true`. Only for staging setups whose endpoints have no valid certificate;
+provider APIs are always verified, and requests to the site itself follow core's
+`https_local_ssl_verify`.
+
+```php
+add_filter('polytrans_remote_sslverify', function (bool $verify, string $url) {
+    return wp_get_environment_type() === 'production' ? $verify : false;
+}, 10, 2);
+```
+
 ## Hook Priority
 
 Default priority is `10`. Use lower priorities (e.g., `5`) to run before default handlers, or higher priorities (e.g., `20`) to run after.

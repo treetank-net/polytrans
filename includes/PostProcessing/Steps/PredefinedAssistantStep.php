@@ -293,7 +293,7 @@ class PredefinedAssistantStep implements WorkflowStepInterface
     private function call_openai_assistant_api($assistant_id, $user_message, $settings)
     {
         try {
-        $api_key = $settings['openai_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
             $base_url = $settings['openai_base_url'] ?? 'https://api.openai.com/v1';
 
         if (empty($api_key)) {

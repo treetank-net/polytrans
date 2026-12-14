@@ -35,7 +35,7 @@ class AIAssistantClientFactory
         // Built-in providers
         if (strpos($assistant_id, 'asst_') === 0) {
             // OpenAI assistant
-            $api_key = $settings['openai_api_key'] ?? '';
+            $api_key = \PolyTrans\Core\ProviderCredentials::key('openai_api_key', (array) $settings);
             if (empty($api_key)) {
                 return null;
             }
@@ -49,7 +49,7 @@ class AIAssistantClientFactory
         // Gemini Agents API (1.6.5)
         // Gemini has Agents API (different from OpenAI Assistants)
         if (strpos($assistant_id, 'agent_') === 0 || strpos($assistant_id, 'agents/') === 0) {
-            $api_key = $settings['gemini_api_key'] ?? '';
+            $api_key = \PolyTrans\Core\ProviderCredentials::key('gemini_api_key', (array) $settings);
             if (empty($api_key)) {
                 return null;
             }

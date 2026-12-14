@@ -55,7 +55,7 @@ class GeminiProvider implements TranslationProviderInterface
     
     public function is_configured($settings)
     {
-        return !empty($settings['gemini_api_key'] ?? '');
+        return \PolyTrans\Core\ProviderCredentials::has_key('gemini_api_key', (array) $settings);
     }
     
     public function get_supported_languages()

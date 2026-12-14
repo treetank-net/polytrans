@@ -107,7 +107,7 @@ class GeminiSettingsProvider implements SettingsProviderInterface
     
     public function is_configured(array $settings)
     {
-        return !empty($settings['gemini_api_key'] ?? '');
+        return \PolyTrans\Core\ProviderCredentials::has_key('gemini_api_key', (array) $settings);
     }
     
     public function get_configuration_status(array $settings)
@@ -135,7 +135,7 @@ class GeminiSettingsProvider implements SettingsProviderInterface
     
     public function get_provider_manifest(array $settings)
     {
-        $api_key = $settings['gemini_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('gemini_api_key', (array) $settings);
         
         return [
             'provider_id' => 'gemini',
@@ -201,7 +201,7 @@ class GeminiSettingsProvider implements SettingsProviderInterface
     
     public function load_models(array $settings): array
     {
-        $api_key = $settings['gemini_api_key'] ?? '';
+        $api_key = \PolyTrans\Core\ProviderCredentials::key('gemini_api_key', (array) $settings);
         
         if (empty($api_key)) {
             return [];

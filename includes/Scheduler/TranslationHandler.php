@@ -5,6 +5,7 @@ namespace PolyTrans\Scheduler;
 use PolyTrans\PostProcessing\Providers\ArticlesDataProvider;
 use PolyTrans\Core\BackgroundProcessor;
 use PolyTrans\Core\LogsManager;
+use PolyTrans\Core\RemoteEndpoint;
 
 /**
  * Translation Handler Class
@@ -472,7 +473,7 @@ class TranslationHandler
             'body' => wp_json_encode($payload),
             'timeout' => 0.1,
             'blocking' => false,
-            'sslverify' => (getenv('WP_ENV') === 'prod') ? true : false,
+            'sslverify' => RemoteEndpoint::sslverify($translation_endpoint),
         ];
 
         if ($secret && $secret_method !== 'none') {

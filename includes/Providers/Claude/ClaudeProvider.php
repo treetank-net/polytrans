@@ -55,7 +55,7 @@ class ClaudeProvider implements TranslationProviderInterface
     
     public function is_configured($settings)
     {
-        return !empty($settings['claude_api_key'] ?? '');
+        return \PolyTrans\Core\ProviderCredentials::has_key('claude_api_key', (array) $settings);
     }
     
     public function get_supported_languages()

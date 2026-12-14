@@ -139,6 +139,19 @@ if (empty($reply['success'])) {
     echo "  ✓ admin: save_to_option into polytrans_wf_smoke saved\n";
 }
 
+// On WordPress 7.0+ the run uses the key kept in Settings → Connectors (seed-translation.php).
+// The settings screen says so, and never prints that key into the page (the form shows
+// only the plugin's own key, which is the one in use before 7.0).
+$key_source = trim((string) @file_get_contents($smoke_dir . '/key-source.txt'));
+[$status, , $page] = smoke_request('GET', 'wp-admin/admin.php?page=polytrans-settings');
+if ($key_source === 'connectors' && strpos($page, perm_wp('echo TREETANK_SMOKE_STUB_KEY;')) !== false) {
+    smoke_fail('the settings screen prints the key kept in Connectors', WHERE);
+} elseif ($key_source === 'connectors' && strpos($page, 'polytrans-connector-key-notice') === false) {
+    smoke_fail('the settings screen does not say the Connectors key is in use', WHERE);
+} else {
+    echo "  ✓ admin: settings screen names the key source ({$key_source}), not the key\n";
+}
+
 // A nonce that was never sent is a failed check, not a skipped one.
 [$status] = smoke_request('GET', 'wp-admin/admin-ajax.php?action=polytrans_export_tag_csv');
 if ($status !== 403) {
