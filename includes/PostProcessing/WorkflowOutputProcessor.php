@@ -20,6 +20,11 @@ if (!defined('ABSPATH')) {
 
 class WorkflowOutputProcessor
 {
+    /**
+     * Prefix every option written by the `save_to_option` action must carry.
+     */
+    public const OPTION_PREFIX = 'polytrans_wf_';
+
     private static $instance = null;
 
     /**
@@ -257,7 +262,7 @@ class WorkflowOutputProcessor
 
         // Convert value to string if needed
         if (is_array($value) || is_object($value)) {
-            $value = json_encode($value);
+            $value = wp_json_encode($value);
         } else {
             $value = (string) $value;
         }
@@ -645,13 +650,43 @@ class WorkflowOutputProcessor
             ];
         }
 
-        $option_name = sanitize_key($option_name);
-        $result = update_option($option_name, $value);
+        $option_name = self::workflow_option_name($option_name);
+        if ($option_name === null) {
+            return [
+                'success' => false,
+                'error' => sprintf('save_to_option may only write options whose name starts with "%s"', self::OPTION_PREFIX)
+            ];
+        }
+
+        // autoload off: these are workflow outputs, not settings read on every request.
+        update_option($option_name, $value, false);
 
         return [
             'success' => true,
             'message' => sprintf('Saved value to option "%s"', $option_name)
         ];
+    }
+
+    /**
+     * The only options a workflow may write or show: its own namespace.
+     *
+     * A workflow is configured in the admin, but it runs whenever anyone with `edit_post`
+     * triggers it, and its target used to be any option at all — `default_role`,
+     * `users_can_register`, the plugin's own settings with the API keys. The prefix keeps
+     * workflow outputs from ever touching a setting that WordPress or another plugin reads.
+     *
+     * @param mixed $option_name Requested option name.
+     * @return string|null The sanitised name, or null when it is outside the namespace.
+     */
+    public static function workflow_option_name($option_name): ?string
+    {
+        $option_name = sanitize_key((string) $option_name);
+
+        if (strpos($option_name, self::OPTION_PREFIX) !== 0 || strlen($option_name) <= strlen(self::OPTION_PREFIX)) {
+            return null;
+        }
+
+        return $option_name;
     }
 
     /**
@@ -1001,7 +1036,10 @@ class WorkflowOutputProcessor
 
             case 'save_to_option':
                 $option_name = $change['original_action']['target'] ?? 'unknown';
-                $current_value = get_option($option_name, '');
+                $allowed_option = self::workflow_option_name($option_name);
+                // Outside the workflow namespace the write is refused anyway, and the preview
+                // must not become a way to read other options (API keys among them).
+                $current_value = $allowed_option === null ? '' : get_option($allowed_option, '');
                 $target_description = "WordPress Option: {$option_name}";
                 break;
 

@@ -4,7 +4,7 @@ Tags: translation, multilingual, ai, openai, polylang
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.28.2
+Stable tag: 1.28.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,18 +39,29 @@ This plugin is an independent project. It is not affiliated with, endorsed by or
 
 == External services ==
 
-This plugin sends content to an external AI provider in order to translate it. No request is made until a site administrator has entered an API key and a translation has been requested, either manually or by a rule that administrator configured. The plugin itself collects no analytics, sends no telemetry and contacts no service of its own.
+This plugin sends content to an external AI provider in order to translate and edit it. Nothing is sent to any provider until a site administrator has entered that provider's API key. The plugin itself collects no analytics, sends no telemetry and contacts no service of its own.
 
-**What is sent, and when**
+**When requests are made**
 
-When a translation or a post-processing step runs, the plugin sends the content being translated to the provider selected in the settings: post title, body and excerpt, and — only if you enable it — SEO fields from Yoast SEO or RankMath. Nothing else from your database is transmitted; no user accounts, no email addresses, no visitor data.
+* When a translation runs — requested by hand in the post editor, or by a rule an administrator configured.
+* When a post-processing workflow step runs on a post, automatically after a translation or by hand.
+* On the settings screens, once a key is saved: the plugin asks that provider for its list of available models, and checks the key when you press "Validate". Only the API key is sent.
+* On the AI assistant and workflow screens, when an administrator runs a test.
+
+**What is sent**
+
+For a translation: the post title, slug, body and excerpt; the featured image's alt text, title, caption, description and file name; the SEO title, description and focus keyword stored by Yoast SEO or Rank Math, if the post has them; and the text fields of ACF/Flynt flexible-content components. The prompt and instructions configured by the administrator are sent along with it.
+
+For a post-processing step: whatever its prompt template contains. An administrator writes the template and chooses its variables, which can include the post and its metadata, the original post, the author's display name, the site name, address, description, language and time zone, and recent posts in the same language.
+
+No user accounts, passwords, e-mail addresses or visitor data are sent.
 
 **OpenAI**
 
 Used when OpenAI is the selected provider. Requests go to api.openai.com.
 
 * Service: https://openai.com
-* Terms of use: https://openai.com/policies/terms-of-use
+* Terms of use (API): https://openai.com/policies/services-agreement
 * Privacy policy: https://openai.com/policies/privacy-policy
 
 **Anthropic (Claude)**
@@ -58,7 +69,7 @@ Used when OpenAI is the selected provider. Requests go to api.openai.com.
 Used when Claude is the selected provider. Requests go to api.anthropic.com.
 
 * Service: https://www.anthropic.com
-* Terms of use: https://www.anthropic.com/legal/consumer-terms
+* Terms of use (API): https://www.anthropic.com/legal/commercial-terms
 * Privacy policy: https://www.anthropic.com/legal/privacy
 
 **Google (Gemini)**
@@ -66,7 +77,7 @@ Used when Claude is the selected provider. Requests go to api.anthropic.com.
 Used when Gemini is the selected provider. Requests go to generativelanguage.googleapis.com.
 
 * Service: https://ai.google.dev
-* Terms of service: https://ai.google.dev/gemini-api/terms
+* Terms of service (API): https://ai.google.dev/gemini-api/terms
 * Privacy policy: https://policies.google.com/privacy
 
 **OpenRouter (price list only)**
@@ -86,7 +97,7 @@ If you enable multi-server mode, post content is sent to the WordPress REST endp
 1. Upload the `treetank-trans` folder to `/wp-content/plugins/`, or install the ZIP through Plugins → Add New → Upload Plugin.
 2. Activate the plugin through the Plugins menu.
 3. Install and activate [Polylang](https://wordpress.org/plugins/polylang/) and define your languages.
-4. Go to **TreeTank → Settings**, choose a provider and enter your own API key.
+4. Go to **Translations → Settings**, choose a provider and enter your own API key.
 5. Open any post and use the **Translation Scheduler** panel to request a translation.
 
 == Frequently Asked Questions ==
@@ -117,7 +128,7 @@ An optional setup where translation work is distributed across several WordPress
 
 = Can the REST endpoints accept unauthenticated requests? =
 
-Only if the site owner deliberately enables it in `wp-config.php` with `define('TREETANK_TRANS_ALLOW_UNAUTHENTICATED_ENDPOINTS', true);`. This exists for multi-server setups on an internal network, where the translator and the receiver are only reachable from fixed addresses. Without that constant both endpoints require the shared secret configured under TreeTank → Settings → Advanced, and a request without a valid secret is rejected. Use the IP allow-list on the same screen as a second condition.
+Only if the site owner deliberately enables it in `wp-config.php` with `define('TREETANK_TRANS_ALLOW_UNAUTHENTICATED_ENDPOINTS', true);`. This exists for multi-server setups on an internal network, where the translator and the receiver are only reachable from fixed addresses. Without that constant both endpoints require the shared secret configured under Translations → Settings → Advanced, and a request without a valid secret is rejected. Use the IP allow-list on the same screen as a second condition.
 
 = Translations stay queued and nothing happens =
 
@@ -125,7 +136,7 @@ Background work starts with a request from your server to your own site. If the 
 
 = Which data is sent to the AI provider? =
 
-Only the content being translated: title, body, excerpt, and SEO metadata if you enable that. See the External services section above.
+The post being translated or edited — its text, SEO fields and featured image texts — and the prompts your administrator configured. No user accounts or e-mail addresses. See the External services section for the full list.
 
 == Screenshots ==
 
@@ -137,6 +148,16 @@ Only the content being translated: title, body, excerpt, and SEO metadata if you
 6. Translation log viewer
 
 == Changelog ==
+
+= 1.28.3 =
+* Security: creating, testing and changing workflows requires administrator rights (`manage_options`); running a saved workflow still needs only permission to edit the post.
+* Security: the "Save to option" workflow action writes only options named `polytrans_wf_…`, and the test preview shows only those.
+* Security: background job results can be read only by the user who started them; the tag CSV export always checks its nonce; scripts escape text from the server and AI providers.
+* Workflow variables no longer include the admin e-mail, admin URL, active plugins or author e-mail.
+* New sites default to single-server transport. The Gemini API key is sent in a header, not the URL.
+* The plugin writes nothing into its own directory; schema checks run once per version.
+* The readme lists exactly what is sent to AI providers, and when.
+* A workflow step whose output action fails now fails the workflow instead of being reported as a success.
 
 = 1.28.2 =
 * Workflow attribution only credits the revisions; the plugin no longer switches the current user, and you can name only yourself or a user you may edit.
@@ -209,6 +230,9 @@ Only the content being translated: title, body, excerpt, and SEO metadata if you
 For the complete history see CHANGELOG.md in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.28.3 =
+Workflows that save to an option must use a name starting with `polytrans_wf_`; others are refused when run. Only administrators can edit workflows. Prompts using admin e-mail, admin URL, plugin list or author e-mail variables now get empty values.
 
 = 1.28.2 =
 Model prices are no longer downloaded by default: switch on Advanced → "Cost Estimates" to keep cost estimates. Workflow attribution now only credits revisions.

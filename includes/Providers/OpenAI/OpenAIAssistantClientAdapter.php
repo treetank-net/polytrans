@@ -48,7 +48,7 @@ class OpenAIAssistantClientAdapter implements AIAssistantClientInterface
         ];
         
         $prompt = "Please translate the following JSON content from $source_lang to $target_lang. Return only a JSON object with the same structure but translated content:\n\n" . 
-                  json_encode($content_to_translate, JSON_PRETTY_PRINT);
+                  wp_json_encode($content_to_translate, JSON_PRETTY_PRINT);
         
         // Create thread
         $thread_result = $this->client->create_thread();

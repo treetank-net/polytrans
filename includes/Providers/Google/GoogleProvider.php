@@ -165,7 +165,7 @@ class GoogleProvider implements TranslationProviderInterface
             $result = [];
 
             // Try to translate the whole array as JSON first
-            $json_result = $this->google_translate(json_encode($data), $source_lang, $target_lang);
+            $json_result = $this->google_translate(wp_json_encode($data), $source_lang, $target_lang);
             if (is_string($json_result)) {
                 $text_result = $json_result;
                 $decoded_result = json_decode($json_result, true);

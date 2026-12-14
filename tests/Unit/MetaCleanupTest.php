@@ -89,6 +89,11 @@ final class PolyTransCleanupWpdb
     public $prefix = 'wp_';
     public $postmeta = 'wp_postmeta';
 
+    public function esc_like($text)
+    {
+        return addcslashes((string) $text, '_%\\');
+    }
+
     public function prepare($query, ...$args)
     {
         $values = (count($args) === 1 && is_array($args[0])) ? $args[0] : $args;

@@ -21,6 +21,13 @@ if (!class_exists('PolyTrans_Test_WpDie_Exception')) {
     class PolyTrans_Test_WpDie_Exception extends RuntimeException {}
 }
 
+if (!function_exists('wp_generate_password')) {
+    function wp_generate_password($length = 12, $special_chars = true, $extra_special_chars = false)
+    {
+        return substr(str_repeat('abcdef0123456789', 4), 0, $length);
+    }
+}
+
 if (!function_exists('wp_generate_uuid4')) {
     function wp_generate_uuid4()
     {

@@ -173,6 +173,10 @@ class TranslationSettings
     {
         $settings = get_option('polytrans_settings', []);
 
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('You do not have permission to change these settings.', 'treetank-trans'), 403);
+        }
+
         if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('polytrans_settings')) {
             $this->save_settings($settings);
         }
@@ -201,7 +205,7 @@ class TranslationSettings
         $settings['translation_provider'] = !empty($settings['enabled_translation_providers']) 
             ? $settings['enabled_translation_providers'][0]
             : '';
-        $settings['translation_transport_mode'] = sanitize_text_field(wp_unslash($_POST['translation_transport_mode'] ?? 'external'));
+        $settings['translation_transport_mode'] = sanitize_text_field(wp_unslash($_POST['translation_transport_mode'] ?? 'internal'));
         $settings['translation_endpoint'] = esc_url_raw(wp_unslash($_POST['translation_endpoint'] ?? ''));
         $settings['translation_receiver_endpoint'] = esc_url_raw(wp_unslash($_POST['translation_receiver_endpoint'] ?? ''));
         $settings['translation_receiver_secret'] = sanitize_text_field(wp_unslash($_POST['translation_receiver_secret'] ?? ''));

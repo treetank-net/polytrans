@@ -44,13 +44,6 @@ final class TwigEngine {
 	private static ?Environment $twig = null;
 
 	/**
-	 * Cache directory path
-	 *
-	 * @var string
-	 */
-	private static string $cache_dir = '';
-
-	/**
 	 * Whether to enable debug mode
 	 *
 	 * @var bool
@@ -81,7 +74,7 @@ final class TwigEngine {
 	/**
 	 * Initialize Twig environment
 	 *
-	 * Sets up Twig with caching, WordPress filters, and custom functions.
+	 * Sets up Twig (without a compile cache), WordPress filters, and custom functions.
 	 *
 	 * @param array<string, mixed> $options Configuration options.
 	 * @return void
@@ -91,32 +84,18 @@ final class TwigEngine {
 			return; // Already initialized.
 		}
 
-		// Configure cache directory.
-		self::$cache_dir = $options['cache_dir'] ?? dirname( __DIR__, 2 ) . '/cache/twig';
-		self::$debug     = $options['debug'] ?? ( defined( 'WP_DEBUG' ) && WP_DEBUG );
+		self::$debug = $options['debug'] ?? ( defined( 'WP_DEBUG' ) && WP_DEBUG );
 
-		// Enable caching in production (WP_DEBUG = false)
-		$use_cache = ! self::$debug;
-
-		// Ensure cache directory exists (only if caching is enabled).
-		if ( $use_cache && ! file_exists( self::$cache_dir ) ) {
-			// Try to create cache directory with proper permissions
-			if ( wp_mkdir_p( self::$cache_dir ) ) {
-				// Set permissions to 777 so Docker container (www-data) can write
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Cache directory management
-				@chmod( self::$cache_dir, 0777 );
-			} else {
-				// If creation fails, disable caching
-				$use_cache = false;
-			}
-		}
+		// No compile cache: Twig's filesystem cache would have to write into the
+		// plugin directory, which a plugin must never do. Templates here are short
+		// strings (prompts, admin snippets) and compile in well under a millisecond.
 
 		// Initialize Twig with ArrayLoader (templates provided as strings).
 		$loader      = new ArrayLoader();
 		self::$twig = new Environment(
 			$loader,
 			array(
-				'cache'            => $use_cache ? self::$cache_dir : false,
+				'cache'            => false,
 				'debug'            => self::$debug,
 				'auto_reload'      => self::$debug,
 				'strict_variables' => false, // Don't error on missing variables.
@@ -439,56 +418,14 @@ final class TwigEngine {
 	/**
 	 * Clear Twig cache
 	 *
-	 * Useful for development/debugging.
+	 * Kept for backward compatibility only. Twig runs without a filesystem
+	 * cache, so there is nothing to clear and nothing is ever deleted.
 	 *
-	 * @return bool True on success, false on failure.
+	 * @deprecated 1.28.3 Templates are no longer cached on disk.
+	 * @return bool Always true.
 	 */
 	public static function clear_cache(): bool {
-		if ( ! file_exists( self::$cache_dir ) ) {
-			return true; // Nothing to clear.
-		}
-
-		// Use WordPress filesystem to recursively delete.
-		global $wp_filesystem;
-
-		if ( ! function_exists( 'WP_Filesystem' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
-
-		WP_Filesystem();
-
-		if ( $wp_filesystem ) {
-			return $wp_filesystem->rmdir( self::$cache_dir, true );
-		}
-
-		// Fallback to PHP rmdir (less safe).
-		return self::recursive_rmdir( self::$cache_dir );
-	}
-
-	/**
-	 * Recursive directory removal (fallback)
-	 *
-	 * @param string $dir Directory to remove.
-	 * @return bool True on success.
-	 */
-	private static function recursive_rmdir( string $dir ): bool {
-		if ( ! is_dir( $dir ) ) {
-			return false;
-		}
-
-		$files = array_diff( scandir( $dir ), array( '.', '..' ) );
-		foreach ( $files as $file ) {
-			$path = $dir . '/' . $file;
-			if ( is_dir( $path ) ) {
-				self::recursive_rmdir( $path );
-			} else {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Cache file cleanup
-				unlink( $path );
-			}
-		}
-
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Cache directory cleanup
-		return rmdir( $dir );
+		return true;
 	}
 
 	/**

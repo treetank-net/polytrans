@@ -140,7 +140,8 @@
 
         // Override _renderItem to add visual indicator for approved tags
         instance._renderItem = function (ul, item) {
-            var $li = $('<li role="option" id="wp-tags-autocomplete-' + item.id + '">')
+            var $li = $('<li role="option"></li>')
+                .attr('id', 'wp-tags-autocomplete-' + item.id)
                 .text(item.name);
 
             if (item._group === 'approved') {

@@ -245,6 +245,21 @@ user-dependent effect goes there, not into a user switch. The smoke test fails o
 stripped embeds, revisions credited to user 0 or a lost pending slug — verified by
 turning `WriteScope` into a pass-through.
 
+**Who may do what with workflows** (`PrivilegeBoundariesTest`, smoke `permissions.php`):
+defining, testing, migrating or deleting a workflow is site configuration and needs
+`manage_options`, the editor screen included. Running a saved workflow needs only
+`edit_post` on every post it touches. A workflow's reach is limited regardless of who runs
+it: `save_to_option` writes only options starting with
+`WorkflowOutputProcessor::OPTION_PREFIX` (`polytrans_wf_`) and the test preview reads
+only those; workflow variables carry no e-mail address, admin URL or plugin list. Until
+1.28.3 an editor could save a workflow writing `default_role`. Job IDs the browser polls
+with are random and bound to the user who started the job (`WorkflowManager::start_job()`),
+never `uniqid()`.
+
+The plugin writes nothing into its own directory at runtime: Twig runs without a file
+cache, and the smoke test fails on any file newer than activation under the plugin dir.
+Schema checks run once per stored schema version, not on every `admin_init`.
+
 Literal AJAX actions have one canonical owner. Compatibility methods may remain callable
 for integrations, but must not register the same `wp_ajax_*` hook a second time. The
 Architecture suite checks this invariant.

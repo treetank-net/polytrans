@@ -51,7 +51,7 @@ class GeminiAssistantClientAdapter implements AIAssistantClientInterface
         ];
         
         $prompt = "Please translate the following JSON content from $source_lang to $target_lang. Return only a JSON object with the same structure but translated content:\n\n" . 
-                  json_encode($content_to_translate, JSON_PRETTY_PRINT);
+                  wp_json_encode($content_to_translate, JSON_PRETTY_PRINT);
         
         // Convert agent ID format (agent_xxx -> agents/xxx)
         $agent_path = $assistant_id;
@@ -78,10 +78,11 @@ class GeminiAssistantClientAdapter implements AIAssistantClientInterface
         // Make API request to agent endpoint
         // Note: Actual Gemini Agents API endpoint might be different
         $response = wp_remote_post(
-            $this->base_url . '/' . $agent_path . ':generateContent?key=' . urlencode($this->api_key),
+            $this->base_url . '/' . $agent_path . ':generateContent',
             [
                 'headers' => [
                     'Content-Type' => 'application/json',
+                    'x-goog-api-key' => $this->api_key,
                 ],
                 'body' => wp_json_encode($body),
                 'timeout' => 120,

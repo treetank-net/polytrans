@@ -326,7 +326,6 @@ class PostDataProvider implements VariableProviderInterface
             'type' => $post->post_type,
             'author_id' => $post->post_author,
             'author_name' => $author ? $author->display_name : '',
-            'author_email' => $author ? $author->user_email : '',
             'date' => $post->post_date,
             'date_gmt' => $post->post_date_gmt,
             'modified' => $post->post_modified,

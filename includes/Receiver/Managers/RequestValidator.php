@@ -28,7 +28,7 @@ class RequestValidator
         $original_post_id = isset($params['original_post_id']) ? $params['original_post_id'] : 0;
 
         if (!$translated || !$target_language || !$original_post_id) {
-            Diagnostics::log('Missing data in translation request: ' . json_encode($params));
+            Diagnostics::log('Missing data in translation request: ' . wp_json_encode($params));
             return new \WP_Error('missing_data', 'Missing required translation data');
         }
 

@@ -124,7 +124,7 @@ class VariableManager
 
             // Convert arrays/objects to JSON for display
             if (is_array($value) || is_object($value)) {
-                return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+                return wp_json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
             }
 
             return (string)$value;
@@ -347,7 +347,7 @@ class VariableManager
      */
     public function array_to_json($data)
     {
-        return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        return wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     }
 
     /**

@@ -4,7 +4,7 @@
  * Plugin Name: TreeTank Translation Workflows
  * Plugin URI: https://github.com/treetank-net/polytrans
  * Description: Advanced multilingual translation management system with AI-powered translation, scheduling, and review workflow
- * Version: 1.28.2
+ * Version: 1.28.3
  * Author: treetank
  * Author URI: https://treetank.net
  * Text Domain: treetank-trans
@@ -21,10 +21,13 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('POLYTRANS_VERSION', '1.28.2');
+define('POLYTRANS_VERSION', '1.28.3');
 define('POLYTRANS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('POLYTRANS_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('POLYTRANS_PLUGIN_FILE', __FILE__);
+// Raise when a table owned by the plugin changes shape or a one-off upgrade step is
+// added: polytrans_check_workflows_table() then runs once more on the next admin request.
+define('POLYTRANS_DB_VERSION', 2);
 
 // Initialize Bootstrap (handles autoloading and compatibility)
 require_once POLYTRANS_PLUGIN_DIR . 'includes/Bootstrap.php';
@@ -48,7 +51,8 @@ add_action('init', [\PolyTrans\Core\BackgroundProcessor::class, 'handle_request'
  * These are registered via hook for consistency with external plugins
  */
 add_action('polytrans_register_providers', function($registry) {
-    if (defined('POLYTRANS_ENABLE_GOOGLE') && POLYTRANS_ENABLE_GOOGLE) {
+    if (defined('POLYTRANS_ENABLE_GOOGLE') && POLYTRANS_ENABLE_GOOGLE
+        && class_exists(\PolyTrans\Providers\Google\GoogleProvider::class)) {
         $registry->register_provider(new \PolyTrans\Providers\Google\GoogleProvider());
     }
     $registry->register_provider(new \PolyTrans\Providers\OpenAI\OpenAIProvider());
@@ -114,24 +118,32 @@ function polytrans_init_workflow_bridge()
 add_action('plugins_loaded', 'polytrans_init_workflow_bridge', 20);
 
 /**
- * Check database tables on admin_init (in case activation hook didn't run)
+ * Bring the plugin's tables up to date on admin_init, in case the plugin was updated
+ * without being reactivated.
+ *
+ * The schema work (dbDelta) runs only when the stored `polytrans_db_version` differs
+ * from POLYTRANS_DB_VERSION, so an ordinary admin request costs one option read.
+ * dbDelta() only adds columns and indexes, never drops (see CLAUDE.md "Database tables");
+ * `expected_output_schema` on the assistants table is part of its CREATE TABLE, so
+ * dbDelta() adds it to older tables without a hand-written ALTER.
  */
 function polytrans_check_workflows_table()
 {
+    \PolyTrans\Core\LogsManager::maybe_cleanup_old_logs();
+
+    if ((int) get_option('polytrans_db_version', 0) === POLYTRANS_DB_VERSION) {
+        return;
+    }
+
     \PolyTrans\PostProcessing\Managers\WorkflowStorageManager::initialize();
     \PolyTrans\Assistants\AssistantManager::create_table();
     \PolyTrans\PromptRefinement\RefinementRunStorage::initialize();
-    \PolyTrans\Core\LogsManager::maybe_cleanup_old_logs();
-    
-    // Add expected_output_schema column if it doesn't exist
-    global $wpdb;
-    $table_name = $wpdb->prefix . 'polytrans_assistants';
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from trusted source ($wpdb->prefix)
-    $column_exists = $wpdb->get_results("SHOW COLUMNS FROM `{$table_name}` LIKE 'expected_output_schema'");
-    if (empty($column_exists)) {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin upgrade: adding missing column; table name from trusted source ($wpdb->prefix)
-        $wpdb->query("ALTER TABLE `{$table_name}` ADD COLUMN expected_output_schema text AFTER expected_format");
-    }
+
+    // Versions before 1.28.3 could leave events for a removed log-cleanup hook.
+    // wp_unschedule_hook() clears them whatever their arguments were.
+    wp_unschedule_hook('polytrans_cleanup_bg_log');
+
+    update_option('polytrans_db_version', POLYTRANS_DB_VERSION);
 }
 add_action('admin_init', 'polytrans_check_workflows_table');
 
@@ -212,7 +224,7 @@ function polytrans_deactivate()
     // Clean up any scheduled tasks
     wp_clear_scheduled_hook('polytrans_cleanup');
     wp_clear_scheduled_hook('polytrans_check_stuck_translations');
-    wp_clear_scheduled_hook('polytrans_cleanup_bg_log');
+    wp_unschedule_hook('polytrans_cleanup_bg_log');
 }
 register_deactivation_hook(__FILE__, 'polytrans_deactivate');
 
@@ -279,16 +291,3 @@ function polytrans_check_stuck_translations()
     }
 }
 add_action('polytrans_check_stuck_translations', 'polytrans_check_stuck_translations');
-
-/**
- * Clean up background process log files
- */
-function polytrans_cleanup_bg_log($log_file)
-{
-    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- Direct file operation required
-    if (file_exists($log_file) && is_writable($log_file)) {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Cache file cleanup
-        @unlink($log_file);
-    }
-}
-add_action('polytrans_cleanup_bg_log', 'polytrans_cleanup_bg_log');

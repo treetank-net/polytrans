@@ -62,7 +62,7 @@ mkdir -p "$WORK/site/wp-content/plugins/treetank-trans" "$WORK/tools"
 rsync -a "$PLUGIN_DIR/" "$WORK/site/wp-content/plugins/treetank-trans/"
 cp "$TOOLS/crawl.php" "$TOOLS/smoke-lib.php" "$TOOLS/smoke-observer.php" "$TOOLS/inside-container.sh" \
     "$TOOLS/seed-prompts.php" "$TOOLS/prompt-fixture.txt" \
-    "$TOOLS/seed-translation.php" "$TOOLS/translate.php" "$WORK/tools/"
+    "$TOOLS/seed-translation.php" "$TOOLS/translate.php" "$TOOLS/permissions.php" "$WORK/tools/"
 # Unpacked but inactive: the activation and crawl run on a site with only our plugin;
 # inside-container.sh activates Polylang for the background translation afterwards.
 curl -fsSL -o "$WORK/tools/polylang.zip" "https://downloads.wordpress.org/plugin/polylang.${POLYLANG_VERSION}.zip"

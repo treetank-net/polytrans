@@ -160,7 +160,8 @@ class GeminiSettingsProvider implements SettingsProviderInterface
         // Validate by calling /models endpoint
         try {
             $client = new HttpClient('https://generativelanguage.googleapis.com/v1beta', 10);
-            $url = '/models?key=' . urlencode($api_key);
+            $client->set_api_key($api_key, 'x-goog-api-key');
+            $url = '/models';
             $response = $client->get($url);
             
             if ($response->is_error()) {
@@ -193,61 +194,9 @@ class GeminiSettingsProvider implements SettingsProviderInterface
 
     public function load_assistants(array $settings): array
     {
-        $api_key = $settings['gemini_api_key'] ?? '';
-        
-        if (empty($api_key)) {
-            return [];
-        }
-        
-        $assistants = [];
-        
-        // Load Gemini Agents from Agents API
-        try {
-            $client = new HttpClient('https://generativelanguage.googleapis.com/v1beta', 10);
-            $url = '/agents?key=' . urlencode($api_key);
-            $response = $client->get($url);
-            
-            if ($response->is_error()) {
-                Diagnostics::log('Failed to fetch Gemini agents: ' . $response->get_error_message());
-                return [];
-            }
-            
-            if ($response->get_status_code() === 200) {
-                $data = $response->get_json(true);
-                
-                // Gemini Agents API returns agents in 'agents' array
-                if (isset($data['agents']) && is_array($data['agents'])) {
-                    foreach ($data['agents'] as $agent) {
-                        $agent_id = $agent['name'] ?? $agent['id'] ?? '';
-                        $agent_name = $agent['displayName'] ?? $agent['name'] ?? 'Unnamed Agent';
-                        $description = $agent['description'] ?? '';
-                        
-                        if (empty($agent_id)) {
-                            continue;
-                        }
-                        
-                        // Extract agent ID from full name (e.g., "agents/123456" -> "agent_123456")
-                        if (strpos($agent_id, 'agents/') === 0) {
-                            $agent_id = 'agent_' . substr($agent_id, 7);
-                        }
-                        
-                        $assistants[] = [
-                            'id' => $agent_id,
-                            'name' => $agent_name,
-                            'description' => $description,
-                            'model' => $agent['model'] ?? 'N/A',
-                            'provider' => 'gemini',
-                        ];
-                    }
-                }
-            } else {
-                Diagnostics::log('Gemini agents API returned status ' . $status_code);
-            }
-        } catch (\Exception $e) {
-            Diagnostics::log('Exception fetching Gemini agents: ' . $e->getMessage());
-        }
-        
-        return $assistants;
+        // The Gemini API has no stored agents to list; probing a guessed endpoint only
+        // sent the key to a URL that answers 404.
+        return [];
     }
     
     public function load_models(array $settings): array
@@ -268,7 +217,8 @@ class GeminiSettingsProvider implements SettingsProviderInterface
         // Fetch models from Gemini API /models endpoint
         try {
             $client = new HttpClient('https://generativelanguage.googleapis.com/v1beta', 10);
-            $url = '/models?key=' . urlencode($api_key);
+            $client->set_api_key($api_key, 'x-goog-api-key');
+            $url = '/models';
             $response = $client->get($url);
             
             if (is_wp_error($response)) {

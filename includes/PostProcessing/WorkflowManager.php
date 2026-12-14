@@ -686,14 +686,16 @@ class WorkflowManager
             wp_die('Security check failed');
         }
 
-        if (!current_user_can('edit_posts')) {
+        if (!current_user_can('manage_options')) {
             wp_die('Insufficient permissions');
         }
 
         // Check if this is a status check request
         if (isset($_POST['check_status']) && sanitize_text_field(wp_unslash($_POST['check_status']))) {
             $test_id = isset($_POST['test_id']) ? sanitize_text_field(wp_unslash($_POST['test_id'])) : '';
-            $result = get_transient('polytrans_workflow_test_' . $test_id);
+            $result = self::job_belongs_to_current_user('test', $test_id)
+                ? get_transient('polytrans_workflow_test_' . $test_id)
+                : false;
 
             if ($result === false) {
                 wp_send_json_error(['message' => 'Test not found or expired']);
@@ -733,8 +735,7 @@ class WorkflowManager
             }
         }
 
-        // Generate unique test ID
-        $test_id = uniqid('test_', true);
+        $test_id = self::start_job('test');
 
         // Store initial status
         set_transient('polytrans_workflow_test_' . $test_id, [
@@ -883,8 +884,7 @@ class WorkflowManager
             delete_transient($lock_key);
         }
 
-        // Generate unique execution ID
-        $execution_id = uniqid('exec_', true);
+        $execution_id = self::start_job('exec');
         $started_at = time();
 
         // Create execution lock
@@ -989,7 +989,9 @@ class WorkflowManager
             return;
         }
 
-        $result = get_transient('polytrans_workflow_exec_' . $execution_id);
+        $result = self::job_belongs_to_current_user('exec', $execution_id)
+            ? get_transient('polytrans_workflow_exec_' . $execution_id)
+            : false;
 
         if ($result === false) {
             wp_send_json_error(['message' => 'Execution not found or expired']);
@@ -1016,6 +1018,41 @@ class WorkflowManager
                 'result' => $result['result'] ?? []
             ]);
         }
+    }
+
+    /**
+     * Create an ID for a background test or execution, owned by the current user.
+     *
+     * The ID is what the browser polls with, and the result it unlocks contains the
+     * post content and the model's output. `uniqid()` is the clock in hex — anyone
+     * watching for a few seconds could guess it — so the ID is random, and the poll
+     * also checks it is the same person asking.
+     *
+     * @param string $kind 'test' or 'exec'.
+     */
+    private static function start_job(string $kind): string
+    {
+        $job_id = $kind . '_' . str_replace('-', '', wp_generate_uuid4());
+        set_transient('polytrans_workflow_owner_' . $job_id, get_current_user_id(), HOUR_IN_SECONDS);
+
+        return $job_id;
+    }
+
+    /**
+     * Whether the job ID was issued by start_job() to the current user.
+     *
+     * @param string $kind   'test' or 'exec'.
+     * @param string $job_id ID from the request.
+     */
+    private static function job_belongs_to_current_user(string $kind, string $job_id): bool
+    {
+        if (!preg_match('/^' . $kind . '_[0-9a-f]{32}$/', $job_id)) {
+            return false;
+        }
+
+        $owner = get_transient('polytrans_workflow_owner_' . $job_id);
+
+        return $owner !== false && (int) $owner === get_current_user_id();
     }
 
     /**

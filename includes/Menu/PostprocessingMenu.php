@@ -80,7 +80,9 @@ class PostprocessingMenu
             'polytrans',
             __('Post-Processing Workflows', 'treetank-trans'),
             __('Post-Processing', 'treetank-trans'),
-            'edit_posts',
+            // Defining a workflow decides what runs on every post and what it may write:
+            // that is site configuration, the same as the settings screen.
+            'manage_options',
             'polytrans-workflows',
             [$this, 'render_workflow_page']
         );
@@ -111,10 +113,11 @@ class PostprocessingMenu
                 true
             );
 
+            wp_register_script('polytrans-escape', POLYTRANS_PLUGIN_URL . 'assets/js/core/escape.js', [], POLYTRANS_VERSION, true);
             wp_enqueue_script(
                 'polytrans-workflows',
                 POLYTRANS_PLUGIN_URL . 'assets/js/postprocessing-admin.js',
-                ['jquery', 'wp-util', 'polytrans-prompt-editor'],
+                ['jquery', 'wp-util', 'polytrans-prompt-editor', 'polytrans-escape'],
                 POLYTRANS_VERSION,
                 true
             );
@@ -227,10 +230,11 @@ class PostprocessingMenu
 
         // Enqueue for execute workflow page
         if (strpos($hook_suffix, 'polytrans-execute-workflow') !== false) {
+            wp_register_script('polytrans-escape', POLYTRANS_PLUGIN_URL . 'assets/js/core/escape.js', [], POLYTRANS_VERSION, true);
             wp_enqueue_script(
                 'polytrans-execute-workflow',
                 POLYTRANS_PLUGIN_URL . 'assets/js/postprocessing/execute-workflow.js',
-                ['jquery', 'wp-util'],
+                ['jquery', 'wp-util', 'polytrans-escape'],
                 POLYTRANS_VERSION,
                 true
             );
@@ -532,7 +536,7 @@ class PostprocessingMenu
             return;
         }
 
-        if (!current_user_can('edit_posts')) {
+        if (!current_user_can('manage_options')) {
             wp_send_json_error('Insufficient permissions');
             return;
         }
@@ -550,6 +554,16 @@ class PostprocessingMenu
 
         // Sanitize workflow data
         $workflow = $this->sanitize_workflow_data($workflow_data);
+
+        $option_errors = self::invalid_option_targets($workflow);
+        if (!empty($option_errors)) {
+            wp_send_json_error([
+                'message' => __('Failed to save workflow.', 'treetank-trans'),
+                'errors' => $option_errors,
+            ]);
+            return;
+        }
+
         $saveResult = $storage_manager->save_workflow($workflow);
 
         if ($saveResult['success']) {
@@ -563,6 +577,39 @@ class PostprocessingMenu
                 'errors' => $saveResult['errors'] ?? []
             ]);
         }
+    }
+
+    /**
+     * Error messages for `save_to_option` actions aimed outside the workflow namespace.
+     *
+     * The run refuses such a write anyway; refusing it here as well tells the person who
+     * configured it, instead of leaving a step that fails on every post.
+     *
+     * @param array $workflow Sanitised workflow.
+     * @return string[]
+     */
+    public static function invalid_option_targets(array $workflow): array
+    {
+        $errors = [];
+
+        foreach ($workflow['steps'] ?? [] as $step) {
+            foreach ($step['output_actions'] ?? [] as $action) {
+                if (($action['type'] ?? '') !== 'save_to_option') {
+                    continue;
+                }
+
+                if (\PolyTrans\PostProcessing\WorkflowOutputProcessor::workflow_option_name($action['target'] ?? '') === null) {
+                    $errors[] = sprintf(
+                        /* translators: 1: option name entered in the workflow, 2: required prefix */
+                        __('Option "%1$s": a workflow may only save to options whose name starts with "%2$s".', 'treetank-trans'),
+                        (string) ($action['target'] ?? ''),
+                        \PolyTrans\PostProcessing\WorkflowOutputProcessor::OPTION_PREFIX
+                    );
+                }
+            }
+        }
+
+        return $errors;
     }
 
     /**
@@ -725,7 +772,7 @@ class PostprocessingMenu
             return;
         }
 
-        if (!current_user_can('edit_posts')) {
+        if (!current_user_can('manage_options')) {
             wp_send_json_error(['message' => __('Insufficient permissions', 'treetank-trans')]);
             return;
         }
@@ -1234,11 +1281,9 @@ class PostprocessingMenu
         $adjuster_system_prompt = isset($_POST['adjuster_system_prompt']) ? sanitize_prompt_template(wp_unslash($_POST['adjuster_system_prompt'])) : '';
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized on this line by PolyTrans\Core\sanitize_prompt_template(); Plugin Check runs PHPCS with its own bundled ruleset, which cannot be given customSanitizingFunctions, and WPCS only accepts a sanitizer reached as a plain function call.
         $adjuster_prompt_template = isset($_POST['adjuster_prompt_template']) ? sanitize_prompt_template(wp_unslash($_POST['adjuster_prompt_template'])) : '';
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- JSON stays raw so WorkflowRefinementService::decodeEvaluations() unslashes, json_decodes, and validates it before prompt rendering.
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized on this line by PolyTrans\Core\sanitize_input_deep(); Plugin Check runs PHPCS with its own bundled ruleset, which cannot be given customSanitizingFunctions, and WPCS only accepts a sanitizer reached as a plain function call.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce checked by check_ajax_referer() at the top of this handler. Sanitized on this line by PolyTrans\Core\sanitize_input_deep(); the JSON inside is decoded and validated before prompt rendering.
         $evaluations_payload = sanitize_input_deep(wp_unslash($_POST['evaluations'] ?? '[]'));
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- JSON stays raw so WorkflowRefinementService::decodeRefinementHistory() unslashes, json_decodes, and validates it before prompt rendering.
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized on this line by PolyTrans\Core\sanitize_input_deep(); Plugin Check runs PHPCS with its own bundled ruleset, which cannot be given customSanitizingFunctions, and WPCS only accepts a sanitizer reached as a plain function call.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce checked by check_ajax_referer() at the top of this handler. Sanitized on this line by PolyTrans\Core\sanitize_input_deep(); the JSON inside is decoded and validated before prompt rendering.
         $refinement_history_payload = sanitize_input_deep(wp_unslash($_POST['refinement_history'] ?? '[]'));
         $current_system_prompt = array_key_exists('current_system_prompt', $_POST)
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized on this line by PolyTrans\Core\sanitize_prompt_template(); Plugin Check runs PHPCS with its own bundled ruleset, which cannot be given customSanitizingFunctions, and WPCS only accepts a sanitizer reached as a plain function call.

@@ -173,7 +173,8 @@ class UsageReport
             FROM " . self::table() . " {$where}
             GROUP BY {$term}
             ORDER BY SUM(cost_usd) DESC, COUNT(*) DESC
-            LIMIT {$limit}";
+            LIMIT %d";
+        $params[] = $limit;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $rows = $wpdb->get_results(self::prepare($sql, $params), ARRAY_A);
@@ -388,7 +389,8 @@ class UsageReport
             FROM " . self::table() . " {$where}
             GROUP BY source_post_id
             ORDER BY SUM(cost_usd) DESC
-            LIMIT {$limit}";
+            LIMIT %d";
+        $params[] = $limit;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $rows = $wpdb->get_results(self::prepare($sql, $params), ARRAY_A);
@@ -461,7 +463,8 @@ class UsageReport
                 r.source_post_id, r.translated_post_id, r.source_language,
                 r.target_language, r.translation_path, r.source_characters, r.source_words
             ORDER BY COALESCE(SUM(u.cost_usd), 0) DESC, r.created_at DESC
-            LIMIT {$limit}";
+            LIMIT %d";
+        $params[] = $limit;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $rows = $wpdb->get_results(self::prepare($sql, $params), ARRAY_A);

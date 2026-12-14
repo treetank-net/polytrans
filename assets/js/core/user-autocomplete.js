@@ -10,40 +10,32 @@
             $input.autocomplete({
                 minLength: 2,
                 source: function (request, response) {
-                    if (typeof PolyTransUserAutocomplete !== 'undefined' && PolyTransUserAutocomplete.ajaxUrl) {
-                        // Use custom AJAX endpoint
-                        $.post(PolyTransUserAutocomplete.ajaxUrl, {
-                            action: 'polytrans_search_users',
-                            search: request.term,
-                            nonce: PolyTransUserAutocomplete.nonce
-                        }, function (data) {
-                            if (data.success) {
-                                response(data.data.users.map(function (u) {
-                                    return {
-                                        label: u.label,
-                                        value: u.label,
-                                        id: u.id
-                                    };
-                                }));
-                            } else {
-                                response([]);
-                            }
-                        });
-                    } else {
-                        // Fallback to WP REST API
-                        $.getJSON('/wp-json/wp/v2/users', {
-                            search: request.term,
-                            per_page: 20
-                        }, function (data) {
-                            response(data.map(function (u) {
+                    // Every page that enqueues this script localizes PolyTransUserAutocomplete
+                    // (server-side AJAX URL and nonce). There is no hardcoded fallback: a literal
+                    // REST path breaks on subdirectory installs and plain permalinks.
+                    if (typeof PolyTransUserAutocomplete === 'undefined' || !PolyTransUserAutocomplete.ajaxUrl) {
+                        response([]);
+                        return;
+                    }
+                    $.post(PolyTransUserAutocomplete.ajaxUrl, {
+                        action: 'polytrans_search_users',
+                        search: request.term,
+                        nonce: PolyTransUserAutocomplete.nonce
+                    }, function (data) {
+                        if (data && data.success) {
+                            response(data.data.users.map(function (u) {
                                 return {
-                                    label: u.name + (u.user_email ? ' (' + u.user_email + ')' : ''),
-                                    value: u.name + (u.user_email ? ' (' + u.user_email + ')' : ''),
+                                    label: u.label,
+                                    value: u.label,
                                     id: u.id
                                 };
                             }));
-                        });
-                    }
+                        } else {
+                            response([]);
+                        }
+                    }).fail(function () {
+                        response([]);
+                    });
                 },
                 select: function (event, ui) {
                     $input.val(ui.item.label);

@@ -64,7 +64,6 @@ class ContextDataProvider implements VariableProviderInterface
             'site_context.url',
             'site_context.description',
             'site_context.language',
-            'site_context.admin_email',
             'site_context.timezone',
             'recent_posts',
             'translation_context',
@@ -133,8 +132,6 @@ class ContextDataProvider implements VariableProviderInterface
             'description' => get_bloginfo('description'),
             'url' => get_site_url(),
             'home_url' => get_home_url(),
-            'admin_url' => admin_url(),
-            'admin_email' => get_option('admin_email'),
             'language' => get_locale(),
             'timezone' => get_option('timezone_string') ?: 'UTC',
             'date_format' => get_option('date_format'),
@@ -145,7 +142,8 @@ class ContextDataProvider implements VariableProviderInterface
             'is_multisite' => is_multisite(),
             'wordpress_version' => get_bloginfo('version'),
             'active_theme' => wp_get_theme()->get('Name'),
-            'active_plugins' => $this->get_active_plugin_names()
+            // No admin e-mail, admin URL or plugin list: whatever a prompt can reach may be
+            // sent to an AI provider, and none of it helps a prompt about the post.
         ];
     }
 
@@ -232,26 +230,4 @@ class ContextDataProvider implements VariableProviderInterface
         return $translation_context;
     }
 
-    /**
-     * Get active plugin names
-     * 
-     * @return array Array of active plugin names
-     */
-    private function get_active_plugin_names()
-    {
-        if (!function_exists('get_plugin_data')) {
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        }
-        $active_plugins = get_option('active_plugins', []);
-        $plugin_names = [];
-
-        foreach ($active_plugins as $plugin) {
-            $plugin_data = get_plugin_data(WP_PLUGIN_DIR . '/' . $plugin);
-            if (!empty($plugin_data['Name'])) {
-                $plugin_names[] = $plugin_data['Name'];
-            }
-        }
-
-        return $plugin_names;
-    }
 }

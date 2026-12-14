@@ -21,10 +21,10 @@
 
         if (typeof polytransWorkflows !== 'undefined' && polytransWorkflows.models) {
             for (const [groupName, models] of Object.entries(polytransWorkflows.models)) {
-                modelOptions += '<optgroup label="' + groupName + '">';
+                modelOptions += '<optgroup label="' + escapeHtml(groupName) + '">';
                 for (const [modelValue, modelLabel] of Object.entries(models)) {
                     const selected = (selectedModel === modelValue) ? 'selected' : '';
-                    modelOptions += '<option value="' + modelValue + '" ' + selected + '>' + modelLabel + '</option>';
+                    modelOptions += '<option value="' + escapeHtml(modelValue) + '" ' + selected + '>' + escapeHtml(modelLabel) + '</option>';
                 }
                 modelOptions += '</optgroup>';
             }
@@ -81,15 +81,12 @@
             nonce = polytransWorkflows.nonce;
         }
 
+        // The stored API key is never sent to the browser; the server falls back to it
+        // when the request carries none. Only a key typed on this page is sent.
         var apiKey = '';
-        if (typeof polytrans_openai !== 'undefined' && polytrans_openai.api_key) {
-            apiKey = polytrans_openai.api_key;
-        } else {
-            // Try to get from OpenAI settings tab
-            var $apiKeyField = $('#openai-api-key');
-            if ($apiKeyField.length) {
-                apiKey = $apiKeyField.val() || '';
-            }
+        var $apiKeyField = $('#openai-api-key');
+        if ($apiKeyField.length) {
+            apiKey = $apiKeyField.val() || '';
         }
 
         assistantLoadPromise = $.ajax({
@@ -268,9 +265,11 @@
                 const $optgroup = $('<optgroup></optgroup>').attr('label', groupLabel);
 
                 providerAssistants.forEach(function (assistant) {
-                    const isSelected = assistant.id === selectedAssistantId ? 'selected' : '';
-                    const label = assistant.name + ' (' + assistant.model + ')';
-                    $optgroup.append(`<option value="${assistant.id}" ${isSelected}>${label}</option>`);
+                    $('<option></option>')
+                        .val(assistant.id)
+                        .text(assistant.name + ' (' + assistant.model + ')')
+                        .prop('selected', assistant.id === selectedAssistantId)
+                        .appendTo($optgroup);
                 });
 
                 $select.append($optgroup);
@@ -317,11 +316,13 @@
                 $select.append('<option value="">Select an assistant...</option>');
 
                 assistants.forEach(function (assistant) {
-                    const isSelected = String(assistant.id) === String(selectedAssistantId) ? 'selected' : '';
                     // Get model from api_parameters if not directly available
                     const model = assistant.model || (assistant.api_parameters && assistant.api_parameters.model) || 'default';
-                    const label = `${assistant.name} (${assistant.provider} - ${model})`;
-                    $select.append(`<option value="${assistant.id}" ${isSelected}>${label}</option>`);
+                    $('<option></option>')
+                        .val(assistant.id)
+                        .text(`${assistant.name} (${assistant.provider} - ${model})`)
+                        .prop('selected', String(assistant.id) === String(selectedAssistantId))
+                        .appendTo($select);
                 });
 
                 // Set selected value explicitly if provided
@@ -408,7 +409,7 @@
 
         const html = `
             <div class="workflow-basic-settings">
-                <h2>${polytransWorkflows.strings.basicSettings || 'Basic Settings'}</h2>
+                <h2>${escapeHtml(polytransWorkflows.strings.basicSettings || 'Basic Settings')}</h2>
                 <div class="inside">
                     <table class="form-table">
                         <tr>
@@ -477,7 +478,7 @@
                                     class="button user-autocomplete-clear" 
                                     id="workflow-attribution-user-clear" 
                                     style="display:${workflowData.attribution_user ? 'inline-block' : 'none'};">
-                                    ${polytransWorkflows.strings.clearSelection || 'Clear'}
+                                    ${escapeHtml(polytransWorkflows.strings.clearSelection || 'Clear')}
                                 </button>
                                 <p class="description">User to attribute workflow changes to. If not set, changes will be attributed to the current user executing the workflow.</p>
                             </td>
@@ -512,7 +513,7 @@
                         ${renderWorkflowSteps()}
                     </div>
                     <button type="button" class="add-workflow-step" id="add-step-btn">
-                        ${polytransWorkflows.strings.addStep || 'Add Step'}
+                        ${escapeHtml(polytransWorkflows.strings.addStep || 'Add Step')}
                     </button>
                 </div>
             </div>
@@ -591,9 +592,9 @@
         const enabled = step.enabled !== false;
 
         return `
-            <div class="workflow-step" data-step-index="${index}" data-step-id="${stepId}" data-step-type="${stepType}">
+            <div class="workflow-step" data-step-index="${index}" data-step-id="${escapeHtml(stepId)}" data-step-type="${escapeHtml(stepType)}">
                 <div class="workflow-step-header">
-                    <h4>${escapeHtml(stepName)} <span class="step-type-badge">${getStepTypeLabel(stepType)}</span></h4>
+                    <h4>${escapeHtml(stepName)} <span class="step-type-badge">${escapeHtml(getStepTypeLabel(stepType))}</span></h4>
                     <div class="workflow-step-actions">
                         <button type="button" class="step-toggle" title="Expand/Collapse">
                             <span class="dashicons dashicons-arrow-down"></span>
@@ -709,19 +710,19 @@
         }
 
         // Generate provider options
-        let providerOptions = '<option value="">' + (typeof polytransWorkflows !== 'undefined' && polytransWorkflows.strings ? polytransWorkflows.strings.noProviderSelected : 'Auto-select (random enabled provider)') + '</option>';
+        let providerOptions = '<option value="">' + escapeHtml(typeof polytransWorkflows !== 'undefined' && polytransWorkflows.strings ? polytransWorkflows.strings.noProviderSelected : 'Auto-select (random enabled provider)') + '</option>';
 
         if (typeof polytransWorkflows !== 'undefined' && polytransWorkflows.chatProviders) {
             for (const [providerId, provider] of Object.entries(polytransWorkflows.chatProviders)) {
                 const selected = (selectedProvider === providerId) ? 'selected' : '';
-                providerOptions += `<option value="${providerId}" ${selected}>${escapeHtml(provider.name)}</option>`;
+                providerOptions += `<option value="${escapeHtml(providerId)}" ${selected}>${escapeHtml(provider.name)}</option>`;
             }
         }
 
         // Show warning if no provider selected
         const warningHtml = selectedProvider ? '' : `
             <div class="notice notice-warning inline workflow-provider-warning" style="margin: 10px 0;" data-step-index="${index}">
-                <p><strong>⚠️ ${typeof polytransWorkflows !== 'undefined' && polytransWorkflows.strings ? polytransWorkflows.strings.noProviderSelected : 'No provider selected'}</strong> - A random enabled provider with chat capability will be used automatically.</p>
+                <p><strong>⚠️ ${escapeHtml(typeof polytransWorkflows !== 'undefined' && polytransWorkflows.strings ? polytransWorkflows.strings.noProviderSelected : 'No provider selected')}</strong> - A random enabled provider with chat capability will be used automatically.</p>
             </div>
         `;
 
@@ -806,7 +807,7 @@
         return `
             <div class="workflow-step-field workflow-temperature-field" data-step-index="${index}"${temperatureStyle}>
                 <label for="step-${index}-temperature">${escapeHtml(strings.temperature || 'Temperature')}</label>
-                <input type="number" id="step-${index}-temperature" name="steps[${index}][temperature]" value="${temperature}" min="${temperatureSpec.min}" max="${temperatureSpec.max}" step="${temperatureSpec.step}">
+                <input type="number" id="step-${index}-temperature" name="steps[${index}][temperature]" value="${escapeHtml(temperature)}" min="${escapeHtml(temperatureSpec.min)}" max="${escapeHtml(temperatureSpec.max)}" step="${escapeHtml(temperatureSpec.step)}">
                 <small>${escapeHtml(strings.temperatureHint || 'AI creativity level (lower = focused, higher = creative)')} ${escapeHtml(temperatureSpec.note || '')}</small>
             </div>
             <div class="workflow-step-field workflow-reasoning-field" data-step-index="${index}"${reasoningStyle}>
@@ -1018,7 +1019,7 @@
         ];
 
         const variablePills = variables.map(variable =>
-            `<span class="var-pill" data-variable="{{ ${variable.name} }}" title="${variable.desc}">${variable.name}</span>`
+            `<span class="var-pill" data-variable="{{ ${escapeHtml(variable.name)} }}" title="${escapeHtml(variable.desc)}">${escapeHtml(variable.name)}</span>`
         ).join('');
 
         return `
@@ -1048,7 +1049,7 @@
         // Use PolyTransPromptEditor module if available
         if (window.PolyTransPromptEditor && window.PolyTransPromptEditor.variables) {
             const variablePills = window.PolyTransPromptEditor.variables.map(variable =>
-                `<span class="var-pill" data-variable="{{ ${variable.name} }}" title="${variable.desc}">${variable.name}</span>`
+                `<span class="var-pill" data-variable="{{ ${escapeHtml(variable.name)} }}" title="${escapeHtml(variable.desc)}">${escapeHtml(variable.name)}</span>`
             ).join('');
 
             return `
@@ -1102,6 +1103,20 @@
     /**
      * Render a single output action
      */
+    function outputTargetHint(actionType) {
+        // Must match WorkflowOutputProcessor::OPTION_PREFIX; the server rejects other names on save.
+        if (actionType === 'save_to_option') {
+            return {
+                placeholder: 'polytrans_wf_…',
+                help: 'Option name. It must start with polytrans_wf_ (e.g. polytrans_wf_last_summary); other options cannot be written by a workflow.'
+            };
+        }
+        return {
+            placeholder: 'e.g., seo_title, custom_field_name',
+            help: 'Meta key to save to'
+        };
+    }
+
     function renderOutputAction(action, stepIndex, actionIndex) {
         const actionType = action.type || '';
         const sourceVariable = action.source_variable || '';
@@ -1141,8 +1156,8 @@
                     </div>
                     <div class="workflow-step-field output-action-target" style="display: ${actionType === 'update_post_meta' || actionType === 'save_to_option' ? 'block' : 'none'}">
                         <label>Target Field</label>
-                        <input type="text" name="steps[${stepIndex}][output_actions][${actionIndex}][target]" value="${escapeHtml(target)}" placeholder="e.g., seo_title, custom_field_name">
-                        <small>Meta key or option name to save to</small>
+                        <input type="text" name="steps[${stepIndex}][output_actions][${actionIndex}][target]" value="${escapeHtml(target)}" placeholder="${escapeHtml(outputTargetHint(actionType).placeholder)}">
+                        <small class="output-action-target-help">${escapeHtml(outputTargetHint(actionType).help)}</small>
                     </div>
                 </div>
             </div>
@@ -1233,6 +1248,9 @@
             const actionType = $this.val();
 
             if (actionType === 'update_post_meta' || actionType === 'save_to_option') {
+                const hint = outputTargetHint(actionType);
+                targetField.find('input').attr('placeholder', hint.placeholder);
+                targetField.find('.output-action-target-help').text(hint.help);
                 targetField.show();
             } else {
                 targetField.hide();
@@ -1727,10 +1745,16 @@
                     showNotice('success', polytransWorkflows.strings.saveSuccess);
                     // Redirect to workflow list after short delay
                     setTimeout(() => {
-                        window.location.href = 'admin.php?page=polytrans-workflows';
+                        // Admin base derived from the localized AJAX URL (server-side), not a relative path.
+                        window.location.href = String(polytransWorkflows.ajaxUrl).replace(/admin-ajax\.php.*$/, '') + 'admin.php?page=polytrans-workflows';
                     }, 1500);
                 } else {
-                    showNotice('error', response.data || polytransWorkflows.strings.saveError);
+                    const data = response.data;
+                    const message = (data && typeof data === 'object')
+                        ? (data.message || polytransWorkflows.strings.saveError)
+                        : (data || polytransWorkflows.strings.saveError);
+                    const errors = (data && Array.isArray(data.errors)) ? data.errors : [];
+                    showNotice('error', message, errors);
                 }
             },
             error: function () {
@@ -2403,7 +2427,7 @@ However, the integration of AI in healthcare also raises important questions abo
         $('#recent-posts-dropdown').on('change', function () {
             const selectedPostId = $(this).val();
             if (selectedPostId) {
-                const selectedPost = window.recentPostsData.find(p => p.id == selectedPostId);
+                const selectedPost = window.polytransRecentPostsData.find(p => p.id == selectedPostId);
                 if (selectedPost) {
                     displaySelectedPost(selectedPost);
                     updateTestSourceArticleSelector(selectedPost);
@@ -2417,7 +2441,7 @@ However, the integration of AI in healthcare also raises important questions abo
         $('#test-source-article-dropdown').on('change', function () {
             const sourceId = $(this).val();
             if (sourceId && !$('#test-source-language').val().trim()) {
-                const sourcePost = (window.recentPostsData || []).find(p => p.id == sourceId);
+                const sourcePost = (window.polytransRecentPostsData || []).find(p => p.id == sourceId);
                 if (sourcePost && sourcePost.language) {
                     $('#test-source-language').val(sourcePost.language);
                 }
@@ -2465,8 +2489,8 @@ However, the integration of AI in healthcare also raises important questions abo
 
         $('#workflow-refine-select-all-posts').on('click', function (e) {
             e.preventDefault();
-            const values = Array.isArray(window.workflowRefinementRecentPosts)
-                ? window.workflowRefinementRecentPosts.map((post) => String(post.id))
+            const values = Array.isArray(window.polytransWorkflowRefinementRecentPosts)
+                ? window.polytransWorkflowRefinementRecentPosts.map((post) => String(post.id))
                 : [];
             $('#workflow-refine-recent-posts').val(values);
         });
@@ -2520,14 +2544,14 @@ However, the integration of AI in healthcare also raises important questions abo
             success: function (response) {
                 if (response.success && response.data.posts) {
                     const posts = response.data.posts;
-                    window.recentPostsData = posts;
+                    window.polytransRecentPostsData = posts;
 
                     let options = '<option value="">Select a post...</option>';
                     posts.forEach(post => {
                         const dateStr = new Date(post.post_date).toLocaleDateString();
                         const langLabel = post.language ? `[${String(post.language).toUpperCase()}] ` : '';
                         const translationLabel = post.is_translation ? ' [Translation]' : '';
-                        options += `<option value="${post.id}">${escapeHtml(langLabel)}${escapeHtml(post.title)} (${dateStr})${escapeHtml(translationLabel)}</option>`;
+                        options += `<option value="${escapeHtml(post.id)}">${escapeHtml(langLabel)}${escapeHtml(post.title)} (${escapeHtml(dateStr)})${escapeHtml(translationLabel)}</option>`;
                     });
 
                     dropdown.html(options);
@@ -2567,7 +2591,7 @@ However, the integration of AI in healthcare also raises important questions abo
         }).done(function (response) {
             if (response.success && response.data.posts) {
                 const posts = response.data.posts;
-                window.workflowRefinementRecentPosts = posts;
+                window.polytransWorkflowRefinementRecentPosts = posts;
 
                 if (!posts.length) {
                     $select.html('<option value="">No posts found</option>');
@@ -2581,18 +2605,18 @@ However, the integration of AI in healthcare also raises important questions abo
                     return `<option value="${escapeHtml(String(post.id))}">${escapeHtml(languageLabel)}${escapeHtml(post.title)}${dateStr ? ` (${escapeHtml(dateStr)})` : ''}${escapeHtml(translationLabel)}</option>`;
                 }).join('');
                 $select.html(options);
-                if (Array.isArray(window.workflowRefinementPendingSelectedPostIds)) {
-                    $select.val(window.workflowRefinementPendingSelectedPostIds);
-                    window.workflowRefinementPendingSelectedPostIds = null;
+                if (Array.isArray(window.polytransWorkflowRefinementPendingSelectedPostIds)) {
+                    $select.val(window.polytransWorkflowRefinementPendingSelectedPostIds);
+                    window.polytransWorkflowRefinementPendingSelectedPostIds = null;
                 }
             } else {
-                window.workflowRefinementRecentPosts = [];
-                window.workflowRefinementPendingSelectedPostIds = null;
+                window.polytransWorkflowRefinementRecentPosts = [];
+                window.polytransWorkflowRefinementPendingSelectedPostIds = null;
                 $select.html('<option value="">No posts found</option>');
             }
         }).fail(function () {
-            window.workflowRefinementRecentPosts = [];
-            window.workflowRefinementPendingSelectedPostIds = null;
+            window.polytransWorkflowRefinementRecentPosts = [];
+            window.polytransWorkflowRefinementPendingSelectedPostIds = null;
             $select.html('<option value="">Error loading posts</option>');
         });
     }
@@ -2602,8 +2626,8 @@ However, the integration of AI in healthcare also raises important questions abo
      */
     function getSelectedWorkflowRefinementPosts() {
         const selectedIds = $('#workflow-refine-recent-posts').val() || [];
-        const posts = Array.isArray(window.workflowRefinementRecentPosts)
-            ? window.workflowRefinementRecentPosts
+        const posts = Array.isArray(window.polytransWorkflowRefinementRecentPosts)
+            ? window.polytransWorkflowRefinementRecentPosts
             : [];
 
         return posts.filter((post) => selectedIds.includes(String(post.id)));
@@ -2635,7 +2659,7 @@ However, the integration of AI in healthcare also raises important questions abo
         }
 
         if (state.selectedPostIds.length) {
-            window.workflowRefinementPendingSelectedPostIds = state.selectedPostIds;
+            window.polytransWorkflowRefinementPendingSelectedPostIds = state.selectedPostIds;
         }
 
         if (state.activeMode === 'refine') {
@@ -2791,14 +2815,14 @@ However, the integration of AI in healthcare also raises important questions abo
      */
     function displaySelectedPost(post) {
         const metaHtml = Object.keys(post.meta).length > 0
-            ? `<div style="margin-top:5px;"><strong>Meta fields:</strong> ${Object.keys(post.meta).join(', ')}</div>`
+            ? `<div style="margin-top:5px;"><strong>Meta fields:</strong> ${escapeHtml(Object.keys(post.meta).join(', '))}</div>`
             : '';
 
         $('#selected-post-details').html(`
             <div><strong>Title:</strong> ${escapeHtml(post.title)}</div>
-            <div><strong>Type:</strong> ${escapeHtml(post.post_type)} | <strong>ID:</strong> ${post.id} | <strong>Status:</strong> ${escapeHtml(post.post_status)}</div>
-            <div><strong>Date:</strong> ${new Date(post.post_date).toLocaleDateString()}</div>
-            ${post.is_translation ? '<div style="color:#d63638;"><strong>Translation of:</strong> Post #' + post.original_post_id + '</div>' : ''}
+            <div><strong>Type:</strong> ${escapeHtml(post.post_type)} | <strong>ID:</strong> ${escapeHtml(post.id)} | <strong>Status:</strong> ${escapeHtml(post.post_status)}</div>
+            <div><strong>Date:</strong> ${escapeHtml(new Date(post.post_date).toLocaleDateString())}</div>
+            ${post.is_translation ? '<div style="color:#d63638;"><strong>Translation of:</strong> Post #' + escapeHtml(post.original_post_id) + '</div>' : ''}
             <div style="margin-top:5px;"><strong>Content preview:</strong> ${escapeHtml(post.description)}</div>
             ${metaHtml}
         `);
@@ -2808,13 +2832,13 @@ However, the integration of AI in healthcare also raises important questions abo
     function updateTestSourceArticleSelector(selectedPost) {
         const $container = $('#test-source-article-selector');
         const $dropdown = $('#test-source-article-dropdown');
-        const posts = window.recentPostsData || [];
+        const posts = window.polytransRecentPostsData || [];
         const detectedOriginalId = selectedPost.is_translation && selectedPost.original_post_id
             ? parseInt(selectedPost.original_post_id, 10)
             : null;
 
         function renderDropdown() {
-            const currentPosts = window.recentPostsData || [];
+            const currentPosts = window.polytransRecentPostsData || [];
             let options = '<option value="">None (use selected post as original)</option>';
             currentPosts.forEach(post => {
                 if (post.id == selectedPost.id) return;
@@ -2823,7 +2847,7 @@ However, the integration of AI in healthcare also raises important questions abo
                 const isDetected = detectedOriginalId && post.id === detectedOriginalId;
                 const selectedAttr = isDetected ? ' selected' : '';
                 const detectedLabel = isDetected ? ' [Detected Original]' : '';
-                options += `<option value="${post.id}"${selectedAttr}>${escapeHtml(langLabel)}${escapeHtml(post.title)} (${dateStr})${escapeHtml(detectedLabel)}</option>`;
+                options += `<option value="${escapeHtml(post.id)}"${selectedAttr}>${escapeHtml(langLabel)}${escapeHtml(post.title)} (${escapeHtml(dateStr)})${escapeHtml(detectedLabel)}</option>`;
             });
             $dropdown.html(options);
         }
@@ -2843,7 +2867,7 @@ However, the integration of AI in healthcare also raises important questions abo
                 },
                 success: function (response) {
                     if (response.success && response.data.post) {
-                        window.recentPostsData = (window.recentPostsData || []).concat([response.data.post]);
+                        window.polytransRecentPostsData = (window.polytransRecentPostsData || []).concat([response.data.post]);
                         renderDropdown();
                         if (!$('#test-source-language').val().trim() && response.data.post.language) {
                             $('#test-source-language').val(response.data.post.language);
@@ -2871,8 +2895,8 @@ However, the integration of AI in healthcare also raises important questions abo
      */
     function getSelectedPostData() {
         const selectedPostId = $('#recent-posts-dropdown').val();
-        if (selectedPostId && window.recentPostsData) {
-            return window.recentPostsData.find(p => p.id == selectedPostId);
+        if (selectedPostId && window.polytransRecentPostsData) {
+            return window.polytransRecentPostsData.find(p => p.id == selectedPostId);
         }
         return null;
     }
@@ -4369,7 +4393,7 @@ However, the integration of AI in healthcare also raises important questions abo
             const sourceArticleId = $('#test-source-article-dropdown').val();
             let sourcePost = null;
             if (sourceArticleId) {
-                sourcePost = (window.recentPostsData || []).find(p => p.id == sourceArticleId);
+                sourcePost = (window.polytransRecentPostsData || []).find(p => p.id == sourceArticleId);
             }
             if (sourcePost) {
                 testContext.source_language = userSourceLanguage || (sourcePost.language || '').trim() || '';
@@ -4550,11 +4574,11 @@ However, the integration of AI in healthcare also raises important questions abo
                     
                     <div class="execution-details">
                         <div class="execution-detail">
-                            <span class="value">${data.steps_executed || 0}</span>
+                            <span class="value">${escapeHtml(data.steps_executed || 0)}</span>
                             <span class="label">Steps Executed</span>
                         </div>
                         <div class="execution-detail">
-                            <span class="value">${(data.execution_time || 0).toFixed(3)}s</span>
+                            <span class="value">${escapeHtml(Number(data.execution_time || 0).toFixed(3))}s</span>
                             <span class="label">Execution Time</span>
                         </div>
                         <div class="execution-detail">
@@ -4625,11 +4649,11 @@ However, the integration of AI in healthcare also raises important questions abo
                         
                         <div class="execution-details">
                             <div class="execution-detail">
-                                <span class="value">${data.steps_executed || 0}</span>
+                                <span class="value">${escapeHtml(data.steps_executed || 0)}</span>
                                 <span class="label">Steps Executed</span>
                             </div>
                             <div class="execution-detail">
-                                <span class="value">${(data.execution_time || 0).toFixed(3)}s</span>
+                                <span class="value">${escapeHtml(Number(data.execution_time || 0).toFixed(3))}s</span>
                                 <span class="label">Execution Time</span>
                             </div>
                             <div class="execution-detail">
@@ -4747,8 +4771,8 @@ However, the integration of AI in healthcare also raises important questions abo
         // Inline code (`code`)
         html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
 
-        // Links ([text](url))
-        html = html.replace(/\[([^\]]+)\]\(([^\)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+        // Links ([text](url)) - http(s) only: AI output must not produce javascript: or data: links.
+        html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 
         // Unordered lists (- item)
         html = html.replace(/^\- (.*$)/gim, '<li>$1</li>');
@@ -4939,7 +4963,7 @@ ${escapeHtml(userMessage)}
             <div class="output-processing-results">
                 <details>
                     <summary>
-                        <span>🎯 Output Actions (${outputProcessing.actions_processed || 0} processed)</span>
+                        <span>🎯 Output Actions (${escapeHtml(outputProcessing.actions_processed || 0)} processed)</span>
                     </summary>
                     <div class="step-result-content">
         `;
@@ -5012,12 +5036,17 @@ ${escapeHtml(userMessage)}
     /**
      * Show notice message
      */
-    function showNotice(type, message) {
-        const notice = $(`
-            <div class="workflow-notice ${type}">
-                ${escapeHtml(message)}
-            </div>
-        `);
+    function showNotice(type, message, details = []) {
+        const notice = $('<div class="workflow-notice"></div>')
+            .addClass(String(type || 'info').replace(/[^a-z-]/g, ''))
+            .text(typeof message === 'string' ? message : String(message ?? ''));
+        if (Array.isArray(details) && details.length) {
+            const $list = $('<ul></ul>');
+            details.forEach((detail) => {
+                $('<li></li>').text(typeof detail === 'string' ? detail : JSON.stringify(detail)).appendTo($list);
+            });
+            notice.append($list);
+        }
 
         // Remove any existing notices
         $('.workflow-notice').remove();
@@ -5025,12 +5054,14 @@ ${escapeHtml(userMessage)}
         // Add notice to top of page
         $('.wrap h1').after(notice);
 
-        // Auto-remove after 5 seconds
-        setTimeout(() => {
-            notice.fadeOut(300, function () {
-                $(this).remove();
-            });
-        }, 5000);
+        // Auto-remove after 5 seconds; a list of errors stays until the next notice.
+        if (!(Array.isArray(details) && details.length)) {
+            setTimeout(() => {
+                notice.fadeOut(300, function () {
+                    $(this).remove();
+                });
+            }, 5000);
+        }
     }
 
     /**
@@ -5044,9 +5075,8 @@ ${escapeHtml(userMessage)}
      * Escape HTML
      */
     function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        // Shared helper (assets/js/core/escape.js, script dependency polytrans-escape).
+        return window.PolyTransEscape.html(text);
     }
 
     // Handle provider selection change - show/hide warning

@@ -6,7 +6,7 @@
     {% if summary.unpriced_calls > 0 %}
         <p class="polytrans-usage-metabox__note">
             {# Stated plainly: the figure above is short by whatever these cost. #}
-            {{ summary.unpriced_calls|esc_html }} {{ __('calls had no price available', 'treetank-trans') }}
+            {{ summary.unpriced_calls|esc_html }} {{ __('calls had no price available', 'treetank-trans')|esc_html }}
         </p>
     {% endif %}
 
@@ -25,20 +25,20 @@
 
     {% if models|length > 0 %}
         <p class="polytrans-usage-metabox__note">
-            {{ __('Models', 'treetank-trans') }}:
+            {{ __('Models', 'treetank-trans')|esc_html }}:
             {% for row in models %}{{ row.label|esc_html }}{% if not loop.last %}, {% endif %}{% endfor %}
         </p>
     {% endif %}
 
     <p class="polytrans-usage-metabox__note">
-        {{ summary.calls|esc_html }} {{ __('calls', 'treetank-trans') }},
-        {{ (summary.tokens_input + summary.tokens_output)|number_format(0, '.', ' ') }} {{ __('tokens', 'treetank-trans') }}
+        {{ summary.calls|esc_html }} {{ __('calls', 'treetank-trans')|esc_html }},
+        {{ (summary.tokens_input + summary.tokens_output)|number_format(0, '.', ' ') }} {{ __('tokens', 'treetank-trans')|esc_html }}
         {% if reasoning_share > 0 %}
-            &middot; {{ reasoning_share|esc_html }}% {{ __('reasoning', 'treetank-trans') }}
+            &middot; {{ reasoning_share|esc_html }}% {{ __('reasoning', 'treetank-trans')|esc_html }}
         {% endif %}
     </p>
 
     <p class="polytrans-usage-metabox__note">
-        <a href="{{ dashboard_url|esc_url }}">{{ __('All AI costs', 'treetank-trans') }} &rarr;</a>
+        <a href="{{ dashboard_url|esc_url }}">{{ __('All AI costs', 'treetank-trans')|esc_html }} &rarr;</a>
     </p>
 </div>

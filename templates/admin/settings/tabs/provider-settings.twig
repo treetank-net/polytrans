@@ -1,24 +1,24 @@
 <div class="translation-provider-section">
-    <h2>{{ __('Enabled Translation Providers', 'treetank-trans') }}</h2>
-    <p>{{ __('Select which translation services are available for use. You can enable multiple providers and assign specific providers or assistants to language pairs in the Language Paths tab.', 'treetank-trans') }}</p>
+    <h2>{{ __('Enabled Translation Providers', 'treetank-trans')|esc_html }}</h2>
+    <p>{{ __('Select which translation services are available for use. You can enable multiple providers and assign specific providers or assistants to language pairs in the Language Paths tab.', 'treetank-trans')|esc_html }}</p>
     <div style="margin-bottom:2em;">
         {% for provider_id, provider in providers %}
             <label style="display:block;margin-bottom:0.5em;">
                 <input type="checkbox" 
                     name="enabled_translation_providers[]" 
                     value="{{ provider_id|esc_attr }}" 
-                    {{ checked(in_array(provider_id, enabled_providers), true) }}
+                    {{ in_array(provider_id, enabled_providers) ? 'checked' : '' }}
                     class="provider-selection-checkbox">
                 <strong>{{ provider.get_name()|esc_html }}</strong>&nbsp;
                 <span style="color:#666;">{{ provider.get_description()|esc_html }}</span>
                 {% if provider_id == 'openai' %}
-                    <span style="color:#888; font-style:italic;"> ({{ __('provides assistants, not direct translation', 'treetank-trans') }})</span>
+                    <span style="color:#888; font-style:italic;"> ({{ __('provides assistants, not direct translation', 'treetank-trans')|esc_html }})</span>
                 {% endif %}
             </label>
         {% endfor %}
     </div>
     <p class="description">
-        {{ __('Enable providers to make them available in Language Paths. AI providers (OpenAI, Claude, Gemini) provide translation and AI assistants.', 'treetank-trans') }}
+        {{ __('Enable providers to make them available in Language Paths. AI providers (OpenAI, Claude, Gemini) provide translation and AI assistants.', 'treetank-trans')|esc_html }}
     </p>
 </div>
 

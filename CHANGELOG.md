@@ -5,6 +5,61 @@ All notable changes to this plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.3] - 2026-12-15
+
+Audit by finding class after the WordPress.org review of 1.28.1, so the next round finds
+nothing new in the classes it has already reported.
+
+### Security
+- Workflows are site configuration: saving, testing, migrating and the workflow editor
+  screen require `manage_options` (they needed only `edit_posts`). Running a saved
+  workflow still needs only `edit_post` on the posts it touches.
+- The `save_to_option` output action writes only options whose name starts with
+  `polytrans_wf_`; it accepted any option, so a workflow could change `default_role`.
+  A workflow aimed elsewhere is refused when saved and when run, and the test preview no
+  longer shows the current value of arbitrary options.
+- Background test and execution results are polled with a random ID bound to the user
+  who started them (they used `uniqid()`, readable by any user with `edit_posts`).
+  Background dispatch tokens are random as well.
+- Tag CSV export refuses a request without a nonce (a missing nonce skipped the check).
+- Removed the `?check_stuck` admin URL, which changed translation statuses on a GET.
+- Retrying a translation accepts only a configured target language; detaching a
+  translation updates the original only for users who may edit it. The settings page
+  checks `manage_options` itself.
+- JavaScript escapes server and AI-provided text before inserting it as HTML, with one
+  shared helper that also escapes quotes (the old one did not); Markdown links in AI
+  output accept only http(s). Templates escape every translated string.
+- The settings page no longer passes the whole settings option, API keys included, to
+  the browser.
+
+### Changed
+- Workflow variables no longer include the admin e-mail, the admin URL, the list of
+  active plugins or the author's e-mail address; prompts that used them get an empty value.
+- New sites default to single-server ("internal") transport; multi-server mode is
+  opt-in. Sites that saved their settings keep their mode.
+- The Gemini API key is sent in the `x-goog-api-key` header instead of the URL.
+- Removed the Claude and Gemini "assistants" lookups, which probed endpoints that do not
+  exist with the API key.
+- The plugin no longer writes into its own directory: Twig runs without a compile cache.
+  Translated featured images are saved with `wp_upload_bits()`.
+- Database schema checks run once per schema version instead of on every admin page.
+- SQL: `LIMIT` values and `LIKE` patterns are prepared and escaped; log sorting maps the
+  request to fixed SQL fragments.
+- Removed the unused `composer/installers` package from the distribution.
+- Admin links in scripts are built from the admin URL WordPress passes in, not from
+  hardcoded `/wp-json` or relative paths; user search uses AJAX only.
+- The readme describes exactly what is sent to AI providers and when, and links the
+  providers' API terms.
+
+### Fixed
+- A workflow step whose output action failed or was refused counted as successful: the
+  workflow went on to the next step and reported success. It now fails like any other
+  step (stopping unless "continue on error" is set) and reports the reason.
+- Enabling `POLYTRANS_ENABLE_GOOGLE` caused a fatal error in the distributed ZIP, which
+  does not contain the Google provider.
+- Validating a Claude key with a non-200 answer raised an error instead of returning
+  "invalid".
+
 ## [1.28.2] - 2026-12-14
 
 Fixes for the WordPress.org review of 1.28.1.

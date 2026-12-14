@@ -37,6 +37,9 @@ if [ -n "${SMOKE_LOOPBACK_URL:-}" ]; then
 fi
 $WP core install --url="$SITE_URL" --title=smoke --admin_user=a --admin_password=a --admin_email=a@example.test --skip-email --quiet
 
+# An editor for permissions.php: edit_posts, but not manage_options.
+$WP user create e e@example.test --role=editor --user_pass=e --quiet
+
 mkdir -p "$SMOKE" wp-content/mu-plugins
 cp /smoke-tools/smoke-observer.php wp-content/mu-plugins/
 : > "$SMOKE/debug.log"
@@ -51,6 +54,9 @@ for _ in $(seq 1 20); do
     sleep 1
 done
 
+# Everything newer than this marker inside the plugin directory was written by the
+# plugin at runtime (a compile cache, a log file) — the reviewer rejects that.
+touch "$SMOKE/plugin-dir-marker"
 php /smoke-tools/crawl.php "$SITE_URL" "$SMOKE" || FAIL=1
 
 # Deactivate and reactivate: activation on a site that already has our options.
@@ -78,6 +84,8 @@ echo "Background translation (Polylang ${POLYLANG_VERSION:-?})"
 if $WP plugin activate polylang --quiet; then
     if SOURCE_POST=$($WP eval-file /smoke-tools/seed-translation.php); then
         php /smoke-tools/translate.php "$SITE_URL" "$SMOKE" "$SOURCE_POST" || FAIL=1
+        echo "Privileges (editor vs administrator, over admin-ajax)"
+        php /smoke-tools/permissions.php "$SITE_URL" "$SMOKE" "$SOURCE_POST" || FAIL=1
     else
         echo "  ✗ could not seed the translation setup"; FAIL=1
     fi
@@ -99,6 +107,16 @@ done
 STRAY=$(printf '%s\n' "$TABLES" | grep -v "^${PREFIX}" | grep . || true)
 if [ -n "$STRAY" ]; then
     echo "  ✗ tables outside \$wpdb->prefix: $STRAY"; FAIL=1
+fi
+
+echo "Plugin directory (nothing written at runtime)"
+WRITTEN=$(find wp-content/plugins/treetank-trans -newer "$SMOKE/plugin-dir-marker" 2>/dev/null | head -20)
+if [ -n "$WRITTEN" ]; then
+    echo "  ✗ the plugin wrote into its own directory:"
+    printf '%s\n' "$WRITTEN" | sed 's/^/    /'
+    FAIL=1
+else
+    echo "  ✓ unchanged after activation, every screen and a translation"
 fi
 
 echo "External requests (Guideline 7)"

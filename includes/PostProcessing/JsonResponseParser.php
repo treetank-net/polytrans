@@ -30,7 +30,7 @@ class JsonResponseParser
         $decoded = json_decode($json, true);
         if (json_last_error() === JSON_ERROR_NONE) {
             // If it decodes successfully, re-encode to normalize
-            return json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            return wp_json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
         
         // If direct decode failed, try to fix common double-escape issues
@@ -52,7 +52,7 @@ class JsonResponseParser
         // Try decoding again after normalization
         $decoded = json_decode($json, true);
         if (json_last_error() === JSON_ERROR_NONE) {
-            return json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            return wp_json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
         
         // If still failing, return as-is (will be handled by error reporting)
@@ -372,7 +372,7 @@ class JsonResponseParser
         switch ($expected_type) {
             case 'string':
                 if (is_array($value) || is_object($value)) {
-                    return json_encode($value); // Convert complex types to JSON string
+                    return wp_json_encode($value); // Convert complex types to JSON string
                 }
                 return (string) $value;
 

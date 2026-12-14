@@ -46,7 +46,7 @@
                 if ($pagedInput.length) {
                     $pagedInput.val(page);
                 } else {
-                    $('#logs-filter-form').append('<input type="hidden" name="paged" value="' + page + '">');
+                    $('#logs-filter-form').append($('<input type="hidden" name="paged">').val(page));
                 }
 
                 // Update the URL without reloading

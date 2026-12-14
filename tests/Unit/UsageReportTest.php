@@ -41,8 +41,16 @@ final class PolyTransRecordingWpdb
     public $row = null;
     public $table_present = true;
 
+    public $raw_queries = [];
+
+    public function esc_like($text)
+    {
+        return addcslashes((string) $text, '_%\\');
+    }
+
     public function prepare($query, ...$args)
     {
+        $this->raw_queries[] = $query;
         // Mirrors the placeholder substitution closely enough to assert on the result;
         // the real prepare() also quotes strings, which the assertions allow for.
         $values = (count($args) === 1 && is_array($args[0])) ? $args[0] : $args;
@@ -179,6 +187,15 @@ describe('grouping safety', function () {
         UsageReport::by('model', [], 100000);
 
         expect($this->wpdb->last_data_query())->toContain('LIMIT 500');
+    });
+
+    it('binds the row limit as a placeholder rather than interpolating it', function () {
+        UsageReport::by('model', [], 7);
+        UsageReport::top_posts([], 9);
+
+        $raw = implode("\n", $this->wpdb->raw_queries);
+        expect(substr_count($raw, 'LIMIT %d'))->toBe(2);
+        expect($this->wpdb->last_data_query())->toContain('LIMIT 9');
     });
 });
 

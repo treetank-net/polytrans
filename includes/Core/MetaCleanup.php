@@ -450,7 +450,7 @@ class MetaCleanup
             return (string) $mine === (string) $theirs;
         }
 
-        return serialize($mine) === serialize($theirs);
+        return wp_json_encode($mine) === wp_json_encode($theirs);
     }
 
     /**

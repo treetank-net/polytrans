@@ -201,3 +201,78 @@ test('plugin tables are migrated with dbDelta(), never dropped', function () {
     // (2026-12 round). Schema changes go through dbDelta(), which only adds.
     expect(review_guidelines_matches('/\bDROP\s+TABLE\b/i'))->toBe([]);
 });
+
+/**
+ * The plugin directory is read-only to the plugin: it is replaced on every update, and a
+ * world-writable directory inside it is the first thing the reviewer flags. Twig used to
+ * compile into cache/twig with chmod 0777 (1.28.3 removed the cache).
+ */
+test('nothing creates, chmods or opens up directories', function () {
+    expect(review_guidelines_matches('/\b0777\b/'))->toBe([]);
+    expect(review_guidelines_matches('/(?<![\w$>:])(chmod|chown|chgrp|mkdir|rmdir|tempnam)\s*\(/'))->toBe([]);
+    // wp_mkdir_p() is the WordPress way, but nothing here needs a directory of its own.
+    expect(review_guidelines_matches('/(?<![\w$>:])wp_mkdir_p\s*\(/'))->toBe([]);
+});
+
+test('Twig environments run without a filesystem compile cache', function () {
+    $root = dirname(__DIR__, 2);
+    foreach (['includes/Templating/TwigEngine.php', 'includes/Templating/TemplateRenderer.php'] as $file) {
+        $source = file_get_contents($root . '/' . $file);
+        expect($source)->toContain('new Environment(');
+        expect(preg_match_all("/['\"]cache['\"]\\s*=>\\s*([^,\\n]+)/", $source, $m))->toBeGreaterThan(0, $file);
+        foreach ($m[1] as $value) {
+            expect(trim($value))->toBe('false', $file);
+        }
+    }
+});
+
+test('the plugin writes and deletes no files directly', function () {
+    // Uploads are copied with wp_upload_bits() (Receiver\Managers\MediaManager);
+    // nothing else writes to disk. polytrans_cleanup_bg_log() unlinked a path taken
+    // from a cron argument and was removed in 1.28.3.
+    expect(review_guidelines_matches('/(?<![\w$>:])(unlink|file_put_contents|copy|rename|fwrite|fputs)\s*\(/'))->toBe([]);
+    expect(review_guidelines_matches('/(?<![\w$>:])wp_delete_file\s*\(/'))->toBe([]);
+});
+
+test('errors are not silenced with the @ operator', function () {
+    // @set_time_limit(), @ob_end_flush(), @preg_match() and friends: check first
+    // (function_exists(), ob_get_level(), a validated pattern) instead of hiding the warning.
+    $hits = review_guidelines_matches('/(?<![\w\'"@.])@\s*\\\\?[A-Za-z_][\w\\\\]*\s*\(/');
+
+    expect($hits)->toBe([], "Replace the @ with a check:\n" . implode("\n", $hits));
+});
+
+test('stored data is never unserialized into objects', function () {
+    // PHP serialisation of our own data was replaced by JSON (RefinementRunStorage,
+    // 1.28.3). unserialize() must forbid classes.
+    $hits = array_filter(
+        review_guidelines_matches('/(?<![\w$>:])unserialize\s*\(/'),
+        static function (string $hit): bool {
+            [$path, $line] = explode(':', $hit);
+            $text = explode("\n", review_guidelines_shipped_sources()[$path])[(int) $line - 1];
+            return !str_contains($text, "'allowed_classes' => false");
+        }
+    );
+    expect(array_values($hits))->toBe([]);
+
+    // maybe_unserialize() is WordPress's own reader for post meta, which WordPress
+    // itself stores serialised. Only the meta readers may use it.
+    $meta_readers = [
+        'includes/PostProcessing/Providers/MetaDataProvider.php',
+        'includes/PostProcessing/Providers/PostDataProvider.php',
+        'includes/Receiver/Managers/MetadataManager.php',
+    ];
+    $hits = array_filter(
+        review_guidelines_matches('/(?<![\w$>:])maybe_unserialize\b/'),
+        static fn (string $hit): bool => !in_array(explode(':', $hit)[0], $meta_readers, true)
+    );
+    expect(array_values($hits))->toBe([]);
+});
+
+test('schema upgrades run once per version, not on every admin request', function () {
+    // admin_init used to run SHOW TABLES, SHOW COLUMNS, ALTER and dbDelta() on every
+    // admin page load. The stored polytrans_db_version gates it now.
+    $main = file_get_contents(dirname(__DIR__, 2) . '/treetank-trans.php');
+    expect($main)->toMatch("/get_option\\('polytrans_db_version', 0\\) === POLYTRANS_DB_VERSION/");
+    expect(review_guidelines_matches('/\bALTER\s+TABLE\b/i'))->toBe([]);
+});

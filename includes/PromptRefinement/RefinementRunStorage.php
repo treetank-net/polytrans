@@ -14,6 +14,14 @@ if (!defined('ABSPATH')) {
 final class RefinementRunStorage
 {
     private const TABLE_NAME = 'polytrans_refinement_runs';
+
+    /**
+     * Raise when the CREATE TABLE statement changes; createTable() then re-runs
+     * dbDelta() once instead of on every request.
+     */
+    private const SCHEMA_VERSION = 1;
+    private const OPTION_SCHEMA = 'polytrans_refinement_runs_schema_version';
+
     private static bool $tableInitialized = false;
 
     public static function initialize(): void
@@ -31,7 +39,17 @@ final class RefinementRunStorage
         $table_name = self::tableName();
         $now = current_time('mysql', true);
         $expires_at = gmdate('Y-m-d H:i:s', time() + max(60, $ttl));
-        $serialized = maybe_serialize($payload);
+        // Stored as JSON, never PHP-serialised: reading it back can then never
+        // instantiate an object, whatever ends up in the row.
+        $serialized = wp_json_encode($payload);
+        if (!is_string($serialized)) {
+            self::logFailure('Failed to encode prompt refinement run payload as JSON', [
+                'run_id' => $runId,
+                'run_type' => $runType,
+                'json_error' => json_last_error_msg(),
+            ]);
+            return false;
+        }
         $payload_size = strlen($serialized);
 
         $data = [
@@ -91,9 +109,9 @@ final class RefinementRunStorage
 
         $table_name = self::tableName();
 
-		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name is produced by tableName() from $wpdb->prefix; the run ID is prepared below.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name is produced by tableName() from $wpdb->prefix; the run ID is prepared below.
 		$row = $wpdb->get_row(
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix; the run ID is prepared.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix; the run ID is prepared.
             $wpdb->prepare("SELECT payload, expires_at FROM {$table_name} WHERE run_id = %s", $runId),
             ARRAY_A
         );
@@ -108,7 +126,9 @@ final class RefinementRunStorage
             return null;
         }
 
-        $payload = maybe_unserialize((string) ($row['payload'] ?? ''));
+        // Rows written before 1.28.3 were PHP-serialised. They expire within the
+        // two-hour TTL, so they are not decoded: such a run reads as missing.
+        $payload = json_decode((string) ($row['payload'] ?? ''), true);
         return is_array($payload) ? $payload : null;
     }
 
@@ -181,6 +201,11 @@ final class RefinementRunStorage
             return;
         }
 
+        if ((int) get_option(self::OPTION_SCHEMA, 0) === self::SCHEMA_VERSION) {
+            self::$tableInitialized = true;
+            return;
+        }
+
         global $wpdb;
 
         $table_name = self::tableName();
@@ -204,6 +229,11 @@ final class RefinementRunStorage
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         dbDelta($sql);
         self::$tableInitialized = true;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema check, once per SCHEMA_VERSION.
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table_name))) === $table_name) {
+            update_option(self::OPTION_SCHEMA, self::SCHEMA_VERSION);
+        }
     }
 
     private static function cleanupExpired(bool $force = false): int

@@ -206,7 +206,7 @@ class WorkflowMetabox
                 <hr style="margin: 15px 0;">
 
                 <p>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=polytrans-execute-workflow&post_id=' . $post->ID . '&language=' . urlencode($post_language))); ?>" class="button button-small" target="_blank">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=polytrans-execute-workflow&post_id=' . $post->ID . '&language=' . rawurlencode($post_language))); ?>" class="button button-small" target="_blank">
                         <?php esc_html_e('Advanced Execution', 'treetank-trans'); ?>
                     </a>
                 </p>

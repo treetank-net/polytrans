@@ -258,14 +258,13 @@ class StatusManager
         $non_terminal_states = ['started', 'translating', 'processing', 'post_processing'];
 
         // Get all post meta entries with these statuses
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $wpdb->postmeta is a trusted WordPress core property
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Status keys carry the language in their name, so no meta API can query across them.
         $stuck_translations = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT post_id, meta_key, meta_value FROM `{$wpdb->postmeta}`
                 WHERE meta_key LIKE %s
                 AND meta_value IN ('started', 'translating', 'processing', 'post_processing')",
-                '_polytrans_translation_status_%'
+                $wpdb->esc_like('_polytrans_translation_status_') . '%'
             )
         );
         $results['checked'] = count($stuck_translations);
@@ -361,15 +360,14 @@ class StatusManager
     {
         global $wpdb;
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $wpdb->postmeta is a trusted WordPress core property
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Status keys carry the language in their name, so no meta API can query across them.
         $results = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT meta_value as status, COUNT(*) as count
                 FROM `{$wpdb->postmeta}`
                 WHERE meta_key LIKE %s
                 GROUP BY meta_value",
-                '_polytrans_translation_status_%'
+                $wpdb->esc_like('_polytrans_translation_status_') . '%'
             )
         );
 

@@ -203,7 +203,7 @@ class TranslationHandler
     private function send_translation_request($post_id, $source_lang, $target_lang, $settings)
     {
         // Get the transport mode from settings
-        $transport_mode = isset($settings['translation_transport_mode']) ? $settings['translation_transport_mode'] : 'external';
+        $transport_mode = isset($settings['translation_transport_mode']) ? $settings['translation_transport_mode'] : 'internal';
 
         // Update translation status
         $status_key = '_polytrans_translation_status_' . $target_lang;
@@ -659,8 +659,9 @@ class TranslationHandler
         delete_post_meta($post_id, 'polytrans_translation_source');
         delete_post_meta($post_id, 'polytrans_translation_lang');
 
-        // Remove reverse mapping on the original post if it exists
-        if ($original_id) {
+        // Remove reverse mapping on the original post if it exists. That is a write to
+        // another post, so it needs its own check: the request only proved rights to this one.
+        if ($original_id && current_user_can('edit_post', (int) $original_id)) {
             $current_lang = function_exists('pll_get_post_language') ? pll_get_post_language($post_id) : '';
             if ($current_lang) {
                 delete_post_meta($original_id, '_polytrans_translation_target_' . $current_lang);
@@ -699,6 +700,14 @@ class TranslationHandler
 
         if (!$post_id || !$lang) {
             wp_send_json_error(['message' => 'Invalid parameters']);
+            return;
+        }
+
+        // The language ends up in meta keys and in the request to the provider: only a
+        // configured target language is accepted, the same rule as scheduling.
+        $allowed_targets = (array) (get_option('polytrans_settings', [])['allowed_targets'] ?? []);
+        if (!in_array($lang, $allowed_targets, true)) {
+            wp_send_json_error(['message' => 'This language is not an allowed translation target.']);
             return;
         }
 
@@ -779,12 +788,13 @@ class TranslationHandler
 
         // Get posts with translation metadata
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $posts = $wpdb->get_results("
-            SELECT post_id, meta_key, meta_value
+        $posts = $wpdb->get_results($wpdb->prepare(
+            "SELECT post_id, meta_key, meta_value
             FROM {$wpdb->postmeta}
-            WHERE meta_key LIKE '_polytrans_translation_status_%'
-            AND (meta_value = 'started' OR meta_value = 'translating' OR meta_value = 'processing' OR meta_value = 'in-progress')
-        ");
+            WHERE meta_key LIKE %s
+            AND (meta_value = 'started' OR meta_value = 'translating' OR meta_value = 'processing' OR meta_value = 'in-progress')",
+            $wpdb->esc_like('_polytrans_translation_status_') . '%'
+        ));
 
         if (empty($posts)) {
             return 0;
@@ -855,12 +865,13 @@ class TranslationHandler
 
         // Get all translation statuses
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $statuses = $wpdb->get_results("
-            SELECT meta_key, meta_value, COUNT(*) as count
+        $statuses = $wpdb->get_results($wpdb->prepare(
+            "SELECT meta_key, meta_value, COUNT(*) as count
             FROM {$wpdb->postmeta}
-            WHERE meta_key LIKE '_polytrans_translation_status_%'
-            GROUP BY meta_key, meta_value
-        ");
+            WHERE meta_key LIKE %s
+            GROUP BY meta_key, meta_value",
+            $wpdb->esc_like('_polytrans_translation_status_') . '%'
+        ));
 
         if (empty($statuses)) {
             return $summary;

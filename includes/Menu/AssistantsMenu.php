@@ -108,10 +108,18 @@ class AssistantsMenu
             true
         );
 
+        wp_register_script(
+            'polytrans-escape',
+            POLYTRANS_PLUGIN_URL . 'assets/js/core/escape.js',
+            [],
+            POLYTRANS_VERSION,
+            true
+        );
+
         wp_enqueue_script(
             'polytrans-assistants',
             POLYTRANS_PLUGIN_URL . 'assets/js/assistants-admin.js',
-            ['jquery', 'wp-util', 'polytrans-prompt-editor'],
+            ['jquery', 'wp-util', 'polytrans-prompt-editor', 'polytrans-escape'],
             POLYTRANS_VERSION,
             true
         );
@@ -226,10 +234,18 @@ class AssistantsMenu
             true
         );
 
+        wp_register_script(
+            'polytrans-escape',
+            POLYTRANS_PLUGIN_URL . 'assets/js/core/escape.js',
+            [],
+            POLYTRANS_VERSION,
+            true
+        );
+
         wp_enqueue_script(
             'polytrans-assistants',
             POLYTRANS_PLUGIN_URL . 'assets/js/assistants-admin.js',
-            ['jquery', 'wp-util', 'polytrans-prompt-editor'],
+            ['jquery', 'wp-util', 'polytrans-prompt-editor', 'polytrans-escape'],
             POLYTRANS_VERSION,
             true
         );
@@ -1323,11 +1339,9 @@ class AssistantsMenu
         $adjuster_system_prompt = isset($_POST['adjuster_system_prompt']) ? sanitize_prompt_template(wp_unslash($_POST['adjuster_system_prompt'])) : '';
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized on this line by PolyTrans\Core\sanitize_prompt_template(); Plugin Check runs PHPCS with its own bundled ruleset, which cannot be given customSanitizingFunctions, and WPCS only accepts a sanitizer reached as a plain function call.
         $adjuster_prompt_template = isset($_POST['adjuster_prompt_template']) ? sanitize_prompt_template(wp_unslash($_POST['adjuster_prompt_template'])) : '';
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- JSON stays raw so AssistantRefinementService::decodeEvaluations() unslashes, json_decodes, and validates it before prompt rendering.
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized on this line by PolyTrans\Core\sanitize_input_deep(); Plugin Check runs PHPCS with its own bundled ruleset, which cannot be given customSanitizingFunctions, and WPCS only accepts a sanitizer reached as a plain function call.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce checked by check_ajax_referer() at the top of this handler. Sanitized on this line by PolyTrans\Core\sanitize_input_deep(); the JSON inside is decoded and validated before prompt rendering.
         $evaluations_payload = sanitize_input_deep(wp_unslash($_POST['evaluations'] ?? '[]'));
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- JSON stays raw so AssistantRefinementService::decodeRefinementHistory() unslashes, json_decodes, and validates it before prompt rendering.
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized on this line by PolyTrans\Core\sanitize_input_deep(); Plugin Check runs PHPCS with its own bundled ruleset, which cannot be given customSanitizingFunctions, and WPCS only accepts a sanitizer reached as a plain function call.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce checked by check_ajax_referer() at the top of this handler. Sanitized on this line by PolyTrans\Core\sanitize_input_deep(); the JSON inside is decoded and validated before prompt rendering.
         $refinement_history_payload = sanitize_input_deep(wp_unslash($_POST['refinement_history'] ?? '[]'));
         $current_system_prompt = array_key_exists('current_system_prompt', $_POST) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- protected by check_ajax_referer above
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized on this line by PolyTrans\Core\sanitize_prompt_template(); Plugin Check runs PHPCS with its own bundled ruleset, which cannot be given customSanitizingFunctions, and WPCS only accepts a sanitizer reached as a plain function call.

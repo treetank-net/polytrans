@@ -147,7 +147,7 @@
                 : [];
 
             const pills = variables.map(v => 
-                `<span class="var-pill" data-variable="{{ ${v.name} }}" title="${v.desc}">${v.name}</span>`
+                `<span class="var-pill" data-variable="{{ ${this.escapeHtml(v.name)} }}" title="${this.escapeHtml(v.desc)}">${this.escapeHtml(v.name)}</span>`
             ).join('');
 
             return $('<div>').addClass('variable-sidebar').html(pills);
@@ -568,7 +568,8 @@
                         
                         // Redirect to list page after short delay
                         setTimeout(function() {
-                            window.location.href = 'admin.php?page=polytrans-assistants';
+                            // Admin base derived from the localized AJAX URL (server-side), not a relative path.
+                            window.location.href = String(polytransAssistants.ajaxUrl).replace(/admin-ajax\.php.*$/, '') + 'admin.php?page=polytrans-assistants';
                         }, 1500);
                     } else {
                         AssistantsAdmin.showNotice(response.data.message, 'error');
@@ -787,7 +788,10 @@
          * Show admin notice
          */
         showNotice: function(message, type) {
-            const $notice = $('<div class="notice notice-' + type + ' is-dismissible"><p>' + message + '</p></div>');
+            // message often comes from an AJAX response: set it as text, never as markup.
+            const $notice = $('<div class="notice is-dismissible"><p></p></div>')
+                .addClass('notice-' + String(type || 'info').replace(/[^a-z-]/g, ''));
+            $notice.find('p').text(message);
             $('.wrap h1').after($notice);
 
             // Auto-dismiss after 5 seconds
@@ -1010,7 +1014,7 @@
                     let multiOptions = '';
                     response.data.posts.forEach((post) => {
                         const dateStr = new Date(post.post_date).toLocaleDateString();
-                        const option = `<option value="${post.id}">${this.escapeHtml(post.title)} (${dateStr})</option>`;
+                        const option = `<option value="${this.escapeHtml(post.id)}">${this.escapeHtml(post.title)} (${this.escapeHtml(dateStr)})</option>`;
                         singleOptions += option;
                         multiOptions += option;
                     });
@@ -2437,7 +2441,7 @@
                             <span class="label">Model</span>
                         </div>
                         <div class="execution-detail">
-                            <span class="value">${(data.execution_time || 0).toFixed(3)}s</span>
+                            <span class="value">${this.escapeHtml(Number(data.execution_time || 0).toFixed(3))}s</span>
                             <span class="label">Execution Time</span>
                         </div>
                         <div class="execution-detail">
@@ -2525,15 +2529,7 @@
          * Escape HTML
          */
         escapeHtml: function(text) {
-            text = String(text ?? '');
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+            return PolyTransEscape.html(text);
         }
     };
 

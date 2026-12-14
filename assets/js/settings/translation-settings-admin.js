@@ -36,7 +36,8 @@
             // Restore active tab from localStorage
             try {
                 var activeTab = localStorage.getItem('polytrans-active-tab');
-                if (activeTab && $(activeTab).length) {
+                // Only a plain #id: $() would turn any other stored string into markup.
+                if (activeTab && /^#[A-Za-z0-9_-]+$/.test(activeTab) && $(activeTab).length) {
                     $('.nav-tab[href="' + activeTab + '"]').trigger('click');
                 }
             } catch (e) { }
@@ -239,9 +240,7 @@
                 } else if (typeof PolyTransAjax !== 'undefined' && PolyTransAjax.ajaxurl) {
                     ajaxUrl = PolyTransAjax.ajaxurl;
                 } else if (typeof ajaxurl !== 'undefined') {
-                    ajaxUrl = ajaxurl;
-                } else {
-                    ajaxUrl = admin_url('admin-ajax.php'); // WordPress global
+                    ajaxUrl = ajaxurl; // WordPress admin global
                 }
 
                 // Get nonce - OpenAI uses 'polytrans_openai_nonce'
@@ -695,16 +694,17 @@
             var targetText = target === 'all' ? PolyTransAjax.i18n.all || 'All' : $row.find('.path-rule-target option:selected').text();
             var intermediateText = intermediate === '' ? (PolyTransAjax.i18n.none_direct || 'None (Direct)') : $row.find('.path-rule-intermediate option:selected').text();
             
+            var esc = PolyTransEscape.html;
             var $visual = $row.find('.path-rule-visual');
             if (intermediate === '') {
-                $visual.html('<span class="path-rule-direct">' + sourceText + ' → ' + targetText + '</span>');
+                $visual.html('<span class="path-rule-direct">' + esc(sourceText) + ' → ' + esc(targetText) + '</span>');
             } else {
                 $visual.html(
-                    '<span>' + sourceText + '</span>' +
+                    '<span>' + esc(sourceText) + '</span>' +
                     '<span class="path-rule-arrow">→</span>' +
-                    '<span class="path-rule-intermediate">' + intermediateText + '</span>' +
+                    '<span class="path-rule-intermediate">' + esc(intermediateText) + '</span>' +
                     '<span class="path-rule-arrow">→</span>' +
-                    '<span>' + targetText + '</span>'
+                    '<span>' + esc(targetText) + '</span>'
                 );
             }
         }
@@ -725,27 +725,28 @@
             // Unique key: counting rows reused an index after a removal and overwrote that rule.
             var ruleIndex = 'n' + Date.now();
             var langs = window.polytransLanguages || {};
+            var esc = PolyTransEscape.html;
             var langOptions = '';
             for (var langCode in langs) {
-                langOptions += '<option value="' + langCode + '">' + langs[langCode] + '</option>';
+                langOptions += '<option value="' + esc(langCode) + '">' + esc(langs[langCode]) + '</option>';
             }
             
             var newRow = $('<tr class="path-rule-row">' +
                 '<td>' +
                     '<select name="openai_path_rules[' + ruleIndex + '][source]" class="path-rule-source path-rule-select" required>' +
-                        '<option value="all">' + (PolyTransAjax.i18n.all || 'All') + '</option>' +
+                        '<option value="all">' + esc(PolyTransAjax.i18n.all || 'All') + '</option>' +
                         langOptions +
                     '</select>' +
                 '</td>' +
                 '<td>' +
                     '<select name="openai_path_rules[' + ruleIndex + '][target]" class="path-rule-target path-rule-select" required>' +
-                        '<option value="all">' + (PolyTransAjax.i18n.all || 'All') + '</option>' +
+                        '<option value="all">' + esc(PolyTransAjax.i18n.all || 'All') + '</option>' +
                         langOptions +
                     '</select>' +
                 '</td>' +
                 '<td>' +
                     '<select name="openai_path_rules[' + ruleIndex + '][intermediate]" class="path-rule-intermediate path-rule-select">' +
-                        '<option value="">' + (PolyTransAjax.i18n.none_direct || 'None (Direct)') + '</option>' +
+                        '<option value="">' + esc(PolyTransAjax.i18n.none_direct || 'None (Direct)') + '</option>' +
                         langOptions +
                     '</select>' +
                 '</td>' +

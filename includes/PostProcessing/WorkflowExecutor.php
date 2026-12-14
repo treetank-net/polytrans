@@ -197,8 +197,17 @@ class WorkflowExecutor
                     }
                 }
 
+                // A step whose reply could not be applied (an output action refused or failed)
+                // did not do its job: it fails like any other step, so the workflow stops unless
+                // continue_on_error says otherwise, and the result is not reported as a success.
+                $step_succeeded = $step_result['success'] && empty($output_processing_errors);
+                $step_error = $step_result['error'] ?? null;
+                if ($step_result['success'] && !empty($output_processing_errors)) {
+                    $step_error = 'Output processing: ' . implode(', ', $output_processing_errors);
+                }
+
                 // Log consolidated step result with all information
-                if ($step_result['success'] && empty($output_processing_errors)) {
+                if ($step_succeeded) {
                     $output_info = '';
                     $output_vars = [];
                     if (isset($step_result['data']) && is_array($step_result['data'])) {
@@ -219,8 +228,8 @@ class WorkflowExecutor
                         'tokens_used' => $step_result['tokens_used'] ?? null
                     ]);
                 } else {
-                    $error_msg = $step_result['error'] ?? 'Unknown error';
-                    if (!empty($output_processing_errors)) {
+                    $error_msg = $step_error ?? 'Unknown error';
+                    if (!$step_result['success'] && !empty($output_processing_errors)) {
                         $error_msg .= '; Output processing: ' . implode(', ', $output_processing_errors);
                     }
 
@@ -243,7 +252,7 @@ class WorkflowExecutor
                         'step_type' => $step_type,
                         'step_number' => $steps_executed,
                         'execution_time' => round($step_execution_time, 3),
-                        'error' => $step_result['error'] ?? 'Unknown error',
+                        'error' => $step_error ?? 'Unknown error',
                         'output_processing_errors' => $output_processing_errors,
                         'continue_on_error' => $continue_on_error,
                         'success' => false,
@@ -261,9 +270,9 @@ class WorkflowExecutor
                     'step_type' => $step_type,
                     'step_config' => $step_config, // Include full step configuration
                     'input_variables' => $this->extract_input_variables($execution_context),
-                    'success' => $step_result['success'],
+                    'success' => $step_succeeded,
                     'data' => $step_result['data'] ?? null,
-                    'error' => $step_result['error'] ?? null,
+                    'error' => $step_error,
                     'execution_time' => $step_execution_time,
                     // Include interpolated prompts if available
                     'interpolated_system_prompt' => $step_result['interpolated_system_prompt'] ?? null,
@@ -275,7 +284,7 @@ class WorkflowExecutor
                 ];
 
                 // If step failed and we're not continuing on error, stop execution
-                if (!$step_result['success']) {
+                if (!$step_succeeded) {
                     $continue_on_error = $step_config['continue_on_error'] ?? false;
                     if (!$continue_on_error) {
                         break;
@@ -293,10 +302,12 @@ class WorkflowExecutor
             // Determine overall success
             $overall_success = true;
             $failed_steps = [];
+            $first_error = null;
             foreach ($step_results as $result) {
                 if (!$result['success']) {
                     $overall_success = false;
                     $failed_steps[] = $result['step_name'];
+                    $first_error = $first_error ?? ("'{$result['step_name']}': " . ($result['error'] ?? 'unknown error'));
                 }
             }
 
@@ -325,6 +336,7 @@ class WorkflowExecutor
 
             return [
                 'success' => $overall_success,
+                'error' => $first_error,
                 'steps_executed' => $steps_executed,
                 'execution_time' => $execution_time,
                 'step_results' => $step_results,

@@ -101,7 +101,7 @@ class OpenAIProvider implements TranslationProviderInterface
         if ($best_rule) {
             $intermediate = isset($best_rule['intermediate']) ? trim($best_rule['intermediate']) : '';
             LogsManager::log(
-                "resolve_translation_path: selected rule (score $best_score, index $best_index): " . json_encode($best_rule) . ", intermediate: '" . $intermediate . "'",
+                "resolve_translation_path: selected rule (score $best_score, index $best_index): " . wp_json_encode($best_rule) . ", intermediate: '" . $intermediate . "'",
                 "debug"
             );
             if ($intermediate === '' || strtolower($intermediate) === 'none' || $intermediate === $source_lang || $intermediate === $target_lang) {
@@ -134,7 +134,7 @@ class OpenAIProvider implements TranslationProviderInterface
         }
 
         try {
-            LogsManager::log("OpenAI: openai_path_rules: " . json_encode($openai_path_rules), "debug");
+            LogsManager::log("OpenAI: openai_path_rules: " . wp_json_encode($openai_path_rules), "debug");
             $path = $this->resolve_translation_path($source_lang, $target_lang, $openai_path_rules);
             LogsManager::log("OpenAI: translation path resolved: " . implode(' -> ', $path), "info");
 
@@ -259,7 +259,7 @@ class OpenAIProvider implements TranslationProviderInterface
             'featured_image' => $content['featured_image'] ?? null
         ];
 
-        $prompt = "Please translate the following JSON content from $source_lang to $target_lang. Return only a JSON object with the same structure but translated content:\n\n" . json_encode($content_to_translate, JSON_PRETTY_PRINT);
+        $prompt = "Please translate the following JSON content from $source_lang to $target_lang. Return only a JSON object with the same structure but translated content:\n\n" . wp_json_encode($content_to_translate, JSON_PRETTY_PRINT);
 
         // Create a thread
         $thread_result = $client->create_thread();

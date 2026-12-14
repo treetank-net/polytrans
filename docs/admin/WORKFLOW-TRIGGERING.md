@@ -46,7 +46,7 @@ What to do with step results. See [Complete Output Actions Reference](WORKFLOW_O
 - `update_post_date` - Schedule post (supports natural language)
 - `append_to_post_content` - Add content at end
 - `prepend_to_post_content` - Add content at beginning
-- `save_to_option` - Save to WordPress option (requires `target` parameter)
+- `save_to_option` - Save to a WordPress option (requires `target`, which must start with `polytrans_wf_`)
 
 **Quick Example:**
 ```json

@@ -215,8 +215,8 @@ final class AsyncJobRunner
         }
 
         if (function_exists('set_time_limit')) {
-            // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.set_time_limit_set_time_limit, Squiz.PHP.DiscouragedFunctions.Discouraged -- Best-effort for long-running async jobs; guarded by function_exists() and silenced because hosts disable it.
-            @set_time_limit(300);
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.set_time_limit_set_time_limit, Squiz.PHP.DiscouragedFunctions.Discouraged -- Long-running async job; PHP 8 removes a function listed in disable_functions, so function_exists() is the whole guard.
+            set_time_limit(300);
         }
 
         try {
@@ -297,7 +297,7 @@ final class AsyncJobRunner
             return new \WP_Error('missing_background_helpers', 'WordPress URL helpers are unavailable.');
         }
 
-        $token = md5($job_id . '|' . microtime(true) . '|' . uniqid('', true));
+        $token = strtolower(wp_generate_password(32, false, false));
         set_transient('polytrans_bg_' . $token, [
             'args' => [
                 'job_id' => $job_id,
@@ -382,7 +382,7 @@ final class AsyncJobRunner
         try {
             LogsManager::log($message, $level, $context);
         } catch (\Throwable $e) {
-            $context_string = function_exists('wp_json_encode') ? wp_json_encode($context) : json_encode($context);
+            $context_string = function_exists('wp_json_encode') ? wp_json_encode($context) : wp_json_encode($context);
             Diagnostics::log('[' . $level . '] ' . $message . ' | Context: ' . $context_string);
         }
     }

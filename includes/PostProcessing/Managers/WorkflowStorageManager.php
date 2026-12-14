@@ -22,47 +22,64 @@ class WorkflowStorageManager
     const SETTINGS_OPTION_NAME = 'polytrans_postprocessing_settings';
     const MIGRATION_FLAG = 'polytrans_workflows_migrated';
     const DEFAULT_PRIORITY = 100;
-    private static bool $priority_column_checked = false;
 
     /**
-     * Initialize - Create table and migrate if needed
-     * Called on plugin activation and admin_init
+     * Raise when the CREATE TABLE statement changes: initialize() then re-runs
+     * dbDelta() once, which adds the missing columns and indexes (never drops).
+     * 2 = `priority` column.
+     */
+    const SCHEMA_VERSION = 2;
+    const OPTION_SCHEMA = 'polytrans_workflows_schema_version';
+
+    private static bool $schema_checked = false;
+
+    /**
+     * Initialize - Create or upgrade the table and migrate legacy data if needed.
+     *
+     * Called on activation, on admin_init and lazily before reads and writes.
+     * Does nothing (one autoloaded option read) once the stored schema version
+     * matches SCHEMA_VERSION, so no SHOW/ALTER/dbDelta runs on ordinary requests.
      */
     public static function initialize()
     {
+        if (self::$schema_checked) {
+            return;
+        }
+
+        if ((int) get_option(self::OPTION_SCHEMA, 0) >= self::SCHEMA_VERSION
+            && get_option(self::MIGRATION_FLAG, false)) {
+            self::$schema_checked = true;
+            return;
+        }
+
         global $wpdb;
         $table_name = $wpdb->prefix . self::TABLE_NAME;
 
         // Check if table exists
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $table_exists = ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name);
+        $table_exists = ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name);
 
-        if (!$table_exists) {
-            // Create table
-            self::create_workflows_table();
+        // dbDelta() creates the table, or adds what an older one lacks (e.g. `priority`).
+        self::create_workflows_table();
 
-            // Migrate from wp_options if data exists
-            $legacy_data = get_option(self::LEGACY_OPTION_NAME, []);
-            if (!empty($legacy_data)) {
-                self::migrate_from_options($legacy_data);
-            }
-
-            return;
-        }
-
-        self::ensure_priority_column();
-
-        // Table exists - check if we need to migrate
-        $migrated = get_option(self::MIGRATION_FLAG, false);
-
-        if (!$migrated) {
+        // A new table takes the legacy option data even if the flag says it was
+        // migrated (the table may have been dropped since); an existing one only once.
+        if (!$table_exists || !get_option(self::MIGRATION_FLAG, false)) {
             $legacy_data = get_option(self::LEGACY_OPTION_NAME, []);
             if (!empty($legacy_data)) {
                 self::migrate_from_options($legacy_data);
             } else {
-                // No data to migrate, just set flag
                 update_option(self::MIGRATION_FLAG, true);
             }
+        }
+
+        // Record the version only once the table is really there, so a failed
+        // dbDelta() is retried on the next request instead of being forgotten.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $created = ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name);
+        self::$schema_checked = true;
+        if ($created) {
+            update_option(self::OPTION_SCHEMA, self::SCHEMA_VERSION);
         }
     }
 
@@ -102,7 +119,7 @@ class WorkflowStorageManager
 
         dbDelta($sql);
 
-        Diagnostics::log("Created workflows table: $table_name");
+        Diagnostics::log("Created or upgraded workflows table: $table_name");
     }
 
     /**
@@ -173,37 +190,6 @@ class WorkflowStorageManager
     }
 
     /**
-     * Ensure the priority column exists on installations created before
-     * workflow execution ordering was added. Do not add an index here; workflow
-     * tables are small and avoiding an extra migration lock is preferable.
-     */
-    private static function ensure_priority_column(): void
-    {
-        if (self::$priority_column_checked) {
-            return;
-        }
-
-        global $wpdb;
-        $table_name = $wpdb->prefix . self::TABLE_NAME;
-
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $column = $wpdb->get_var(
-            $wpdb->prepare(
-                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix constant
-                "SHOW COLUMNS FROM $table_name LIKE %s",
-                'priority'
-            )
-        );
-
-        if (!$column) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Table name from $wpdb->prefix; the default is an integer class constant, not input
-            $wpdb->query("ALTER TABLE $table_name ADD COLUMN priority int(11) NOT NULL DEFAULT " . self::DEFAULT_PRIORITY . " AFTER enabled");
-        }
-
-        self::$priority_column_checked = true;
-    }
-
-    /**
      * Hydrate workflow from database row (decode JSON, backward compatibility)
      */
     private static function hydrate_workflow($row)
@@ -238,7 +224,7 @@ class WorkflowStorageManager
     {
         global $wpdb;
         $table_name = $wpdb->prefix . self::TABLE_NAME;
-        self::ensure_priority_column();
+        self::initialize();
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix constant
         $results = $wpdb->get_results("SELECT * FROM $table_name ORDER BY priority ASC, name ASC", ARRAY_A);
@@ -270,7 +256,7 @@ class WorkflowStorageManager
     {
         global $wpdb;
         $table_name = $wpdb->prefix . self::TABLE_NAME;
-        self::ensure_priority_column();
+        self::initialize();
 
         // Get workflows for this specific language OR workflows with empty language (all languages)
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -330,7 +316,7 @@ class WorkflowStorageManager
     {
         global $wpdb;
         $table_name = $wpdb->prefix . self::TABLE_NAME;
-        self::ensure_priority_column();
+        self::initialize();
 
         // Validate workflow structure
         $validation = $this->validate_workflow($workflow);

@@ -489,7 +489,7 @@ class AssistantManager
 		// Check workflows
 		$workflows_table = $wpdb->prefix . 'polytrans_workflows';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $workflows_table)) === $workflows_table) {
+		if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($workflows_table))) === $workflows_table) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- A table name cannot be a prepared value; it is built from $wpdb->prefix, never from a request. The query takes no values.
 			$workflows = $wpdb->get_results("SELECT id, name, steps FROM `{$workflows_table}`", ARRAY_A);
 

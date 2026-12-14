@@ -401,8 +401,9 @@ class TagTranslation
             wp_die('Unauthorized', 403);
         }
 
-        // Verify nonce if provided
-        if (isset($_GET['nonce']) && !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['nonce'])), 'polytrans_tag_translation')) {
+        // A missing nonce is a failed check, not a skipped one.
+        $nonce = isset($_GET['nonce']) ? sanitize_text_field(wp_unslash($_GET['nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'polytrans_tag_translation')) {
             \PolyTrans_Logs_Manager::log("Export CSV: Invalid nonce", "info");
             wp_die('Invalid nonce', 403);
         }

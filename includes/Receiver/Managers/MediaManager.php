@@ -148,25 +148,40 @@ class MediaManager
             return null;
         }
 
-        // Get the upload directory
-        $upload_dir = wp_upload_dir();
-
-        // Create a new filename with language suffix
-        $file_info = pathinfo($original_file);
-        $new_filename = $file_info['filename'] . '-' . $target_language . '.' . $file_info['extension'];
-        $new_file = $upload_dir['path'] . '/' . $new_filename;
-
-        // Copy the file (only if it doesn't already exist)
-        if (!file_exists($new_file)) {
-            if (!copy($original_file, $new_file)) {
-                \PolyTrans_Logs_Manager::log("Failed to copy attachment file", "error", [
-                    'source' => 'translation_media_manager',
-                    'original_file' => $original_file,
-                    'new_file' => $new_file
-                ]);
-                return null;
-            }
+        // The language code ends up in a file name: allow only [a-z0-9_-].
+        $language_suffix = sanitize_key((string) $target_language);
+        if ($language_suffix === '') {
+            \PolyTrans_Logs_Manager::log("Invalid target language for attachment copy", "error", [
+                'source' => 'translation_media_manager',
+                'attachment_id' => $original_attachment_id,
+            ]);
+            return null;
         }
+
+        // Copy through wp_upload_bits(): it writes into the current uploads
+        // directory only, gives the name a unique suffix instead of overwriting
+        // an existing file, and refuses file types the site does not allow.
+        $file_info = pathinfo($original_file);
+        $extension = isset($file_info['extension']) ? '.' . $file_info['extension'] : '';
+        $new_filename = sanitize_file_name($file_info['filename'] . '-' . $language_suffix . $extension);
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file: the attachment's path from get_attached_file(), not a URL.
+        $contents = file_get_contents($original_file);
+        $upload = ($contents === false) ? ['error' => 'Could not read the original file'] : wp_upload_bits($new_filename, null, $contents);
+        unset($contents);
+
+        if (!empty($upload['error']) || empty($upload['file'])) {
+            \PolyTrans_Logs_Manager::log("Failed to copy attachment file", "error", [
+                'source' => 'translation_media_manager',
+                'original_file' => $original_file,
+                'new_filename' => $new_filename,
+                'error' => (string) ($upload['error'] ?? ''),
+            ]);
+            return null;
+        }
+
+        $new_file = $upload['file'];
+        $new_filename = wp_basename($new_file);
 
         // Prepare the attachment data with translated metadata
         $attachment_data = [

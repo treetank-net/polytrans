@@ -204,14 +204,19 @@ Saves a value to a WordPress option (site-wide setting).
 
 **Parameters:**
 - `source_variable` (optional) - Variable path to use. If empty, auto-detects from response.
-- `target` (required) - Option name (e.g., `my_custom_option`)
+- `target` (required) - Option name. It must start with `polytrans_wf_` (e.g., `polytrans_wf_last_date`).
+
+A workflow runs whenever someone who may edit the post triggers it, so it may only write
+its own options. A target outside `polytrans_wf_` is refused when the workflow is saved and
+again when it runs, and the test preview shows no current value for it. Options are stored
+with autoload off.
 
 **Example:**
 ```json
 {
   "action": "save_to_option",
   "source_variable": "last_processed_date",
-  "target": "polytrans_last_workflow_date"
+  "target": "polytrans_wf_last_workflow_date"
 }
 ```
 

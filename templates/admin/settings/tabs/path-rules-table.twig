@@ -2,12 +2,12 @@
     <table class="widefat fixed" id="path-rules-table">
         <thead>
             <tr>
-                <th class="path-rule-col-lang">{{ __('Source Language', 'treetank-trans') }}</th>
-                <th class="path-rule-col-lang">{{ __('Target Language', 'treetank-trans') }}</th>
-                <th class="path-rule-col-lang">{{ __('Intermediate Language', 'treetank-trans') }}</th>
-                <th class="path-rule-col-translator">{{ __('Translator', 'treetank-trans') }}</th>
-                <th class="path-rule-col-route">{{ __('Route', 'treetank-trans') }}</th>
-                <th class="path-rule-col-actions"><span class="screen-reader-text">{{ __('Actions', 'treetank-trans') }}</span></th>
+                <th class="path-rule-col-lang">{{ __('Source Language', 'treetank-trans')|esc_html }}</th>
+                <th class="path-rule-col-lang">{{ __('Target Language', 'treetank-trans')|esc_html }}</th>
+                <th class="path-rule-col-lang">{{ __('Intermediate Language', 'treetank-trans')|esc_html }}</th>
+                <th class="path-rule-col-translator">{{ __('Translator', 'treetank-trans')|esc_html }}</th>
+                <th class="path-rule-col-route">{{ __('Route', 'treetank-trans')|esc_html }}</th>
+                <th class="path-rule-col-actions"><span class="screen-reader-text">{{ __('Actions', 'treetank-trans')|esc_html }}</span></th>
             </tr>
         </thead>
         <tbody>
@@ -26,9 +26,9 @@
                     <tr class="path-rule-row">
                         <td>
                             <select name="openai_path_rules[{{ index|esc_attr }}][source]" class="path-rule-source path-rule-select" required>
-                                <option value="all" {{ selected(source_val, 'all') }}>{{ __('All', 'treetank-trans') }}</option>
+                                <option value="all" {{ source_val == 'all' ? 'selected' : '' }}>{{ __('All', 'treetank-trans')|esc_html }}</option>
                                 {% for i, lang in langs %}
-                                    <option value="{{ lang|esc_attr }}" {{ selected(source_val, lang) }}>
+                                    <option value="{{ lang|esc_attr }}" {{ (source_val ~ '') == (lang ~ '') ? 'selected' : '' }}>
                                         {{ (lang_names[i] ?? lang|upper)|esc_html }}
                                     </option>
                                 {% endfor %}
@@ -36,9 +36,9 @@
                         </td>
                         <td>
                             <select name="openai_path_rules[{{ index|esc_attr }}][target]" class="path-rule-target path-rule-select" required>
-                                <option value="all" {{ selected(target_val, 'all') }}>{{ __('All', 'treetank-trans') }}</option>
+                                <option value="all" {{ target_val == 'all' ? 'selected' : '' }}>{{ __('All', 'treetank-trans')|esc_html }}</option>
                                 {% for i, lang in langs %}
-                                    <option value="{{ lang|esc_attr }}" {{ selected(target_val, lang) }}>
+                                    <option value="{{ lang|esc_attr }}" {{ (target_val ~ '') == (lang ~ '') ? 'selected' : '' }}>
                                         {{ (lang_names[i] ?? lang|upper)|esc_html }}
                                     </option>
                                 {% endfor %}
@@ -46,9 +46,9 @@
                         </td>
                         <td>
                             <select name="openai_path_rules[{{ index|esc_attr }}][intermediate]" class="path-rule-intermediate path-rule-select">
-                                <option value="" {{ selected(intermediate_val == '', true) }}>{{ __('None (Direct)', 'treetank-trans') }}</option>
+                                <option value="" {{ intermediate_val == '' ? 'selected' : '' }}>{{ __('None (Direct)', 'treetank-trans')|esc_html }}</option>
                                 {% for i, lang in langs %}
-                                    <option value="{{ lang|esc_attr }}" {{ selected(intermediate_val, lang) }}>
+                                    <option value="{{ lang|esc_attr }}" {{ (intermediate_val ~ '') == (lang ~ '') ? 'selected' : '' }}>
                                         {{ (lang_names[i] ?? lang|upper)|esc_html }}
                                     </option>
                                 {% endfor %}
@@ -56,7 +56,7 @@
                         </td>
                         <td>
                             <select name="openai_path_rules[{{ index|esc_attr }}][assistant]" class="path-rule-assistant path-rule-select" data-selected="{{ assistant_val|esc_attr }}">
-                                <option value="">{{ __('From mapping only', 'treetank-trans') }}</option>
+                                <option value="">{{ __('From mapping only', 'treetank-trans')|esc_html }}</option>
                                 {% if assistant_val is not empty %}
                                     <option value="{{ assistant_val|esc_attr }}" selected="selected">{{ assistant_val|esc_html }}</option>
                                 {% endif %}
@@ -83,7 +83,7 @@
             {% else %}
                 <tr>
                     <td colspan="6" style="text-align: center; padding: 30px; color: #646970;">
-                        <em>{{ __('No path rules defined. Click "Add Rule" to create one.', 'treetank-trans') }}</em>
+                        <em>{{ __('No path rules defined. Click "Add Rule" to create one.', 'treetank-trans')|esc_html }}</em>
                     </td>
                 </tr>
             {% endif %}

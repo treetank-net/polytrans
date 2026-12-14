@@ -36,6 +36,8 @@ class GeminiChatClientAdapter implements ChatClientInterface
         // Note: Gemini uses query string for API key, not headers
         $this->http_client = new HttpClient($this->base_url, $api_timeout);
         $this->http_client->set_header('Content-Type', 'application/json');
+        // The key goes in a header: in the query string it ends up in proxy and server logs.
+        $this->http_client->set_api_key($this->api_key, 'x-goog-api-key');
     }
     
     public function get_provider_id()
@@ -143,8 +145,7 @@ class GeminiChatClientAdapter implements ChatClientInterface
         $api_timeout = max(30, min(600, $api_timeout)); // Clamp between 30-600 seconds
         
         // Make API request
-        // Gemini uses query string for API key
-        $url = '/models/' . urlencode($model) . ':generateContent?key=' . urlencode($this->api_key);
+        $url = '/models/' . rawurlencode($model) . ':generateContent';
         
         // HttpClient will handle retry on timeout
         $response = $this->http_client->post($url, $body, [

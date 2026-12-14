@@ -177,8 +177,7 @@ class ClaudeSettingsProvider implements SettingsProviderInterface
             }
             
             // Log for debugging
-            $response_body = wp_remote_retrieve_body($response);
-            Diagnostics::log('TreeTank Claude API validation failed. Status: ' . $status_code . ', Response: ' . substr($response_body, 0, 200));
+            Diagnostics::log('TreeTank Claude API validation failed. Status: ' . $response->get_status_code() . ', Response: ' . substr($response->get_body(), 0, 200));
             
             return false;
         } catch (\Exception $e) {
@@ -189,120 +188,10 @@ class ClaudeSettingsProvider implements SettingsProviderInterface
 
     public function load_assistants(array $settings): array
     {
-        $api_key = $settings['claude_api_key'] ?? '';
-        
-        if (empty($api_key)) {
-            return [];
-        }
-        
-        $assistants = [];
-        
-        // Try different possible endpoints for Claude Prompts
-        // Prompts are stored in organization and can have system/user prompts
-        $possible_endpoints = [
-            'https://api.anthropic.com/admin/v1/prompts',  // Admin API
-            'https://api.anthropic.com/v1/organizations/prompts',  // Organization-specific
-            'https://api.anthropic.com/v1/prompts',  // Standard API (already tried, returns 404)
-        ];
-        
-        foreach ($possible_endpoints as $endpoint_url) {
-            try {
-                $response = wp_remote_get($endpoint_url, [
-                    'headers' => [
-                        'x-api-key' => $api_key,
-                        'anthropic-version' => '2023-06-01',
-                    ],
-                    'timeout' => 10,
-                ]);
-                
-                if (!is_wp_error($response)) {
-                    $status_code = wp_remote_retrieve_response_code($response);
-                    if ($response->get_status_code() === 200) {
-                        $data = $response->get_json(true);
-                        
-                        // Log response for debugging
-                        Diagnostics::log('Claude prompts API (' . $endpoint_url . ') response received');
-                        
-                        // Claude Prompts API might return prompts in 'data' array or directly
-                        $prompts = $data['data'] ?? $data['prompts'] ?? (is_array($data) && !isset($data['error']) ? $data : []);
-                        
-                        if (is_array($prompts)) {
-                            foreach ($prompts as $prompt) {
-                                $prompt_id = $prompt['id'] ?? $prompt['prompt_id'] ?? '';
-                                $prompt_name = $prompt['name'] ?? $prompt['title'] ?? 'Unnamed Prompt';
-                                $description = $prompt['description'] ?? '';
-                                
-                                if (empty($prompt_id)) {
-                                    continue;
-                                }
-                                
-                                $assistants[] = [
-                                    'id' => $prompt_id, // Claude Prompts use prompt IDs
-                                    'name' => $prompt_name,
-                                    'description' => $description,
-                                    'model' => $prompt['model'] ?? 'N/A',
-                                    'provider' => 'claude',
-                                ];
-                            }
-                            
-                            if (!empty($assistants)) {
-                                Diagnostics::log('Loaded ' . count($assistants) . ' Claude prompts from ' . $endpoint_url);
-                                return $assistants;
-                            }
-                        }
-                    } else if ($response->get_status_code() !== 404) {
-                        // Log non-404 errors (404 means endpoint doesn't exist, which is expected for some endpoints)
-                        Diagnostics::log('Claude prompts API (' . $endpoint_url . ') returned status ' . $response->get_status_code());
-                    }
-                } else {
-                    Diagnostics::log('Failed to fetch Claude prompts from ' . $endpoint_url . ': ' . $response->get_error_message());
-                }
-            } catch (\Exception $e) {
-                Diagnostics::log('Exception fetching Claude prompts from ' . $endpoint_url . ': ' . $e->getMessage());
-            }
-        }
-
-        // If no prompts found, log that we tried all endpoints
-        Diagnostics::log('No Claude prompts found. Tried endpoints: ' . implode(', ', $possible_endpoints));
-        
-        // Fallback: Try Claude Projects API (older approach, might be deprecated)
-        try {
-            $response = $client->get('https://api.anthropic.com/v1/projects');
-            
-            if ($response->is_error()) {
-                Diagnostics::log('Failed to fetch Claude projects: ' . $response->get_error_message());
-                return $assistants; // Return whatever we got from prompts
-            }
-            
-            if ($response->get_status_code() === 200) {
-                $data = $response->get_json(true);
-                
-                // Claude Projects API returns projects in 'data' array
-                if (isset($data['data']) && is_array($data['data'])) {
-                    foreach ($data['data'] as $project) {
-                        $project_id = $project['id'] ?? '';
-                        $project_name = $project['name'] ?? 'Unnamed Project';
-                        $description = $project['description'] ?? '';
-                        
-                        if (empty($project_id)) {
-                            continue;
-                        }
-                        
-                        $assistants[] = [
-                            'id' => $project_id, // Claude Projects use project IDs (e.g., 'proj_xxx')
-                            'name' => $project_name,
-                            'description' => $description,
-                            'model' => $project['model'] ?? 'N/A',
-                            'provider' => 'claude',
-                        ];
-                    }
-                }
-            }
-        } catch (\Exception $e) {
-            Diagnostics::log('Exception fetching Claude projects: ' . $e->getMessage());
-        }
-
-        return $assistants;
+        // Anthropic has no API listing stored prompts or projects. This used to probe
+        // three guessed endpoints with the key on every settings load; Claude steps use
+        // managed assistants instead.
+        return [];
     }
     
     public function load_models(array $settings): array

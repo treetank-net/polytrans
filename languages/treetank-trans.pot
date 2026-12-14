@@ -1,878 +1,2261 @@
-# TreeTank Translation Workflows Translation Template
-# Copyright (C) 2025 TreeTank
-# This file is distributed under the same license as the plugin.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-#
-#, fuzzy
+# Copyright (C) 2026 treetank
+# This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: TreeTank Translation Workflows 1.20.0\n"
+"Project-Id-Version: TreeTank Translation Workflows 1.28.3\n"
 "Report-Msgid-Bugs-To: https://github.com/treetank-net/polytrans/issues\n"
-"POT-Creation-Date: 2025-07-15 00:00+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Manual extraction\n"
+"POT-Creation-Date: 2026-12-14T22:49:07+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: treetank-trans\n"
 
-#: includes/class-translation-meta-box.php:25
-msgid "Prepared by Human"
+#. Plugin Name of the plugin
+#: treetank-trans.php
+msgid "TreeTank Translation Workflows"
 msgstr ""
 
-#: includes/class-translation-meta-box.php:26
-msgid "Translation done by Machine"
+#. Plugin URI of the plugin
+#: treetank-trans.php
+msgid "https://github.com/treetank-net/polytrans"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:65
-msgid "This post is already a translation. Original post"
+#. Description of the plugin
+#: treetank-trans.php
+msgid "Advanced multilingual translation management system with AI-powered translation, scheduling, and review workflow"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:67
-msgid "here"
+#. Author of the plugin
+#: treetank-trans.php
+msgid "treetank"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:75
-msgid "Translation Scope"
+#. Author URI of the plugin
+#: treetank-trans.php
+msgid "https://treetank.net"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:77
-msgid "Local (no translation)"
+#. translators: %s: provider name, e.g. "OpenAI"
+#: includes/Assistants/AssistantAvailability.php:45
+#, php-format
+msgid "provider %s is not enabled"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:78
-msgid "Regional"
+#: includes/Assistants/AssistantAvailability.php:51
+msgid "no OpenAI API key"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:79
-msgid "Global"
+#: includes/Assistants/AssistantExecutor.php:48
+#: includes/Assistants/AssistantManager.php:335
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:436
+msgid "Assistant not found"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:84
-msgid "Target Languages"
+#: includes/Assistants/AssistantExecutor.php:53
+msgid "Assistant is inactive"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:93
-msgid "Hold Ctrl (Windows/Linux) or Cmd (Mac) to select multiple languages."
+#: includes/Assistants/AssistantExecutor.php:71
+msgid "Missing required field: system_prompt"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:97
-msgid "Needs review"
+#: includes/Assistants/AssistantExecutor.php:75
+msgid "Missing required field: api_parameters"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:99
-msgid "Translate"
+#. translators: %s is the provider name
+#: includes/Assistants/AssistantExecutor.php:200
+#, php-format
+msgid "Provider \"%s\" is not supported or API key is not configured"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:113
-msgid "Completed"
+#: includes/Assistants/AssistantExecutor.php:244
+msgid "API request failed"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:115
-msgid "Edit"
+#: includes/Assistants/AssistantExecutor.php:297
+#: includes/Assistants/AssistantExecutor.php:310
+msgid "AI response was truncated due to max_tokens limit. Increase max_tokens or simplify the request."
 msgstr ""
 
-#: includes/class-translation-scheduler.php:120
-msgid "In Progress"
+#: includes/Assistants/AssistantExecutor.php:319
+msgid "Failed to extract content from API response"
 msgstr ""
 
-#: includes/class-translation-scheduler.php:124
-msgid "Not Started"
+#: includes/Assistants/AssistantExecutor.php:331
+msgid "AI returned an empty response. This may indicate a timeout or API issue."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:18
-msgid "Publish"
+#: includes/Assistants/AssistantExecutor.php:452
+msgid "Failed to parse JSON response"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:19
-msgid "Draft"
+#. translators: %s is a comma-separated list of missing variable names
+#: includes/Assistants/AssistantExecutor.php:478
+#, php-format
+msgid "Missing expected fields: %s"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:20
-msgid "Pending Review"
+#: includes/Assistants/AssistantManager.php:158
+msgid "Name is required"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:21
-msgid "Same as source"
+#: includes/Assistants/AssistantManager.php:163
+msgid "System prompt is required"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:54
-msgid "Settings saved."
+#: includes/Assistants/AssistantManager.php:168
+msgid "API parameters are required"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:73
-msgid "Translation Settings"
+#: includes/Assistants/AssistantManager.php:174
+msgid "Invalid JSON in api_parameters"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:74
-msgid "Configure translation workflow for each language. You can specify the default post status after translation, assign a reviewer, and customize the emails sent to the reviewer and author."
+#. translators: %s: comma-separated list of valid provider names
+#: includes/Assistants/AssistantManager.php:184
+#, php-format
+msgid "Invalid provider. Allowed providers: %s"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:78
-msgid "Translation Provider"
+#: includes/Assistants/AssistantManager.php:190
+msgid "Invalid status"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:79
-msgid "Basic Settings"
+#: includes/Assistants/AssistantManager.php:195
+msgid "Invalid expected format"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:80
-msgid "Email Settings"
+#: includes/Assistants/AssistantManager.php:203
+msgid "Invalid JSON in output_variables"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:81
-msgid "OpenAI Configuration"
+#: includes/Assistants/AssistantManager.php:218
+msgid "Invalid JSON in expected_output_schema"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:82
-msgid "Advanced Settings"
+#: includes/Assistants/AssistantManager.php:220
+msgid "Expected output schema must be a JSON object"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:89
-msgid "Choose which translation service to use for automatic translations."
+#: includes/Assistants/AssistantManager.php:246
+#: includes/Assistants/AssistantManager.php:341
+msgid "Validation failed"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:92
-msgid "Google Translate"
+#: includes/Assistants/AssistantManager.php:276
+msgid "Failed to create assistant"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:92
-msgid "(Simple, fast translation)"
+#: includes/Assistants/AssistantManager.php:375
+msgid "Failed to update assistant"
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:95
-msgid "OpenAI"
+#: includes/Assistants/AssistantMigration.php:93
+#: includes/Menu/PostprocessingMenu.php:365
+#: includes/Menu/PostprocessingMenu.php:412
+#: includes/Menu/PostprocessingMenu.php:1496
+msgid "Workflow not found."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:95
-msgid "(AI-powered translation with custom assistants)"
+#: includes/Assistants/Testing/AssistantRefinementService.php:57
+msgid "Failed to persist assistant run. Please retry."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:102
-msgid "Allowed Source Languages"
+#: includes/Assistants/Testing/AssistantRefinementService.php:78
+#: includes/Assistants/Testing/AssistantRefinementService.php:227
+#: includes/Assistants/Testing/AssistantRefinementService.php:362
+#: includes/Assistants/Testing/AssistantRefinementService.php:423
+#: includes/Menu/AssistantsMenu.php:721
+#: includes/Menu/AssistantsMenu.php:751
+#: includes/Menu/AssistantsMenu.php:1007
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:229
+msgid "Invalid assistant ID."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:103
-msgid "Select which source languages are allowed for automatic translation. Only posts in these languages will be considered as sources for translation."
+#: includes/Assistants/Testing/AssistantRefinementService.php:81
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:134
+msgid "Run ID is required."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:113
-msgid "Allowed Target Languages"
+#: includes/Assistants/Testing/AssistantRefinementService.php:84
+#: includes/Assistants/Testing/AssistantRefinementService.php:158
+#: includes/Assistants/Testing/AssistantRefinementService.php:230
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:137
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:203
+msgid "Refinement criteria is required."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:114
-msgid "Select which target languages are allowed for automatic translation. Only these languages will be available as translation targets and shown in the configuration table below."
+#: includes/Assistants/Testing/AssistantRefinementService.php:95
+msgid "Assistant run not found or expired. Run assistant step again."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:143
-msgid "Save Settings"
+#: includes/Assistants/Testing/AssistantRefinementService.php:99
+msgid "Run ID does not belong to the selected assistant."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:152
-msgid "Language"
+#: includes/Assistants/Testing/AssistantRefinementService.php:107
+msgid "Stored assistant run is incomplete. Please execute assistant step again."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:153
-msgid "Post Status After Translation"
+#: includes/Assistants/Testing/AssistantRefinementService.php:241
+#: includes/Assistants/Testing/AssistantRefinementService.php:370
+#: includes/Assistants/Testing/AssistantRefinementService.php:431
+#: includes/Menu/AssistantsMenu.php:345
+#: includes/Menu/AssistantsMenu.php:437
+#: includes/Menu/AssistantsMenu.php:760
+#: includes/Menu/AssistantsMenu.php:1016
+#: includes/Menu/AssistantsMenu.php:1484
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:234
+msgid "Assistant not found."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:154
-msgid "Reviewer"
+#: includes/Assistants/Testing/AssistantRefinementService.php:247
+msgid "At least one evaluated post is required."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:168
-msgid "Choose the status for posts after translation in this language. \"Same as source\" means the translation will be published if the source is published, or draft if the source is draft."
+#: includes/Assistants/Testing/AssistantRefinementService.php:365
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:404
+msgid "System prompt cannot be empty."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:180
-msgid "Type to search user..."
+#: includes/Assistants/Testing/AssistantRefinementService.php:426
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:48
+msgid "Select a valid post for refinement."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:184
-msgid "Select a reviewer for this language. \"None\" disables review."
+#: includes/Assistants/Testing/AssistantRefinementService.php:434
+msgid "Assistant is inactive."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:189
-msgid "No target languages selected. Please select at least one target language above."
+#: includes/Assistants/Testing/AssistantRefinementService.php:439
+#: includes/Menu/AssistantsMenu.php:1022
+msgid "Selected post not found."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:200
-msgid "Reviewer Email Template"
+#: includes/Assistants/Testing/AssistantRefinementService.php:468
+#: includes/Menu/AssistantsMenu.php:1058
+msgid "Assistant execution failed."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:201
-msgid "Email Subject (Reviewer)"
+#: includes/Assistants/Testing/AssistantRefinementService.php:829
+msgid "Preserve the assistant original purpose and existing behavioral contract while applying the refinement criteria."
 msgstr ""
 
-#: includes/admin/class-translation-settings.php:203
-msgid "Subject of the email sent to reviewer. You can use {title} for the post title."
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:214
-msgid "Email sent to reviewer when translation is ready for review. Use {link} for the edit link and {title} for the post title."
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:217
-msgid "Author Email Template (when translation is published)"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:218
-msgid "Email Subject (Author)"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:220
-msgid "Subject of the email sent to the author. You can use {title} for the post title."
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:230
-msgid "Email sent to the author when translation is published. Use {link} for the edit link and {title} for the post title."
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:239
-msgid "Advanced Integration Settings"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:240
-msgid "Translation Endpoint"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:242
-msgid "Specify the URL of the translation endpoint. The system will send JSON with source_language, target_language, title, and text to this endpoint."
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:244
-msgid "Translation Receiver Endpoint"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:246
-msgid "Specify the URL of the translation receiver endpoint. This is where translated data will be sent (e.g., http://localhost:9008/wp-json/polytrans/v1/translation/receive-post)."
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:248
-msgid "Translation Receiver Secret"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:250
-msgid "Enter secret for receiver authentication"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:251
-msgid "Generate Secret"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:253
-msgid "This secret will be used to authenticate translation requests. Keep it private!"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:255
-msgid "How to Pass Secret"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:258
-msgid "None (do not send secret)"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:259
-msgid "GET parameter (?secret=...)"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:260
-msgid "HTTP Header: Authorization: Bearer ..."
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:261
-msgid "HTTP Header: x-polytrans-secret: ..."
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:262
-msgid "POST body field (JSON: secret)"
-msgstr ""
-
-#: includes/admin/class-translation-settings.php:264
-msgid "Choose how the secret should be sent to the receiver endpoint. Select \"None\" to disable secret sending/checking."
-msgstr ""
-
-#: includes/class-polytrans.php:109
-msgid "Security check failed."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:29
-msgid "PolyTrans"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:45
-#: includes/menu/class-tag-translation.php:46
-msgid "Tag Translations"
-msgstr ""
-
-#: includes/core/class-translation-meta-box.php:36
-msgid "Prepared by Human"
-msgstr ""
-
-#: includes/core/class-translation-meta-box.php:37
-msgid "Translation done by Machine"
-msgstr ""
-
-# Settings JavaScript Localization
-#: includes/menu/class-settings-menu.php:57
-msgid "Loading..."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:58
-msgid "Saving..."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:59
-msgid "Settings saved successfully!"
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:60
-msgid "An error occurred. Please try again."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:61
-msgid "Are you sure you want to delete this item?"
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:62
-msgid "Testing connection..."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:63
-msgid "Connection successful!"
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:64
-msgid "Connection failed. Please check your settings."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:65
-msgid "Please enter a valid URL."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:66
-msgid "This field is required."
-msgstr ""
-
-# Tag Translation JavaScript Localization
-#: includes/menu/class-tag-translation.php:68
-msgid "Translation saved!"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:69
-msgid "Please select a CSV file."
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:70
-msgid "Importing..."
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:71
-msgid "Import complete!"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:72
-msgid "Import failed. Please check the CSV format."
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:73
-msgid "Are you sure you want to delete this translation?"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:74
-msgid "Deleting..."
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:75
-msgid "Failed to delete translation."
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:76
-msgid "Search tags..."
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:77
-msgid "No tags found."
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:79
-msgid "An error occurred. Please try again."
-msgstr ""
-
-# User Autocomplete Localization
-#: includes/menu/class-settings-menu.php:75
-msgid "No users found."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:76
-msgid "Searching users..."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:77
-msgid "Clear selection"
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:78
-msgid "Type to search users..."
-msgstr ""
-
-#: includes/menu/class-settings-menu.php:79
-msgid "Type at least 2 characters to search."
-msgstr ""
-
-# Translation Scheduler JavaScript Localization
-#: includes/scheduler/class-translation-scheduler.php:52
-msgid "Translating..."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:53
-msgid "Translation started!"
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:54
-msgid "Translation scheduled successfully."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:55
-msgid "Translation completed!"
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:56
-msgid "Translation failed. Please try again."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:58
-msgid "Please wait..."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:59
-msgid "Are you sure you want to clear this translation?"
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:60
-msgid "Clearing..."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:61
-msgid "Translation cleared."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:62
-msgid "Please select at least one target language."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:63
-msgid "Please save the post before scheduling translations."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:64
-msgid "Connection error. Please check your settings."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:65
-msgid "Processing..."
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:66
-msgid "Edit Translation"
-msgstr ""
-
-#: includes/scheduler/class-translation-scheduler.php:67
-msgid "View Translation"
-msgstr ""
-
-# OpenAI Provider Localization
-#: includes/providers/openai/class-openai-settings-provider.php:26
-msgid "OpenAI Configuration"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:35
-msgid "Configure your OpenAI API key and translation assistants for AI-powered translations."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:82
-msgid "API Key"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:89
-msgid "Validate"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:94
-msgid "Enter your OpenAI API key. It will be validated before saving."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:275
-msgid "Validating..."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:276
-msgid "API key is valid"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:277
-msgid "API key is invalid"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:278
-msgid "Error validating API key"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:279
-msgid "Testing translation..."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:280
-msgid "Translation successful!"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:281
-msgid "Translation failed"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:282
-msgid "Loading assistants..."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:283
-msgid "No assistants found. Please create assistants in your OpenAI account."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:284
-msgid "Assistants loaded successfully!"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:285
-msgid "Failed to load assistants. Please check your API key."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:286
-msgid "Please enter a valid API key first."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:287
-msgid "Configuration updated successfully!"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:288
-msgid "Error updating configuration."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:289
-msgid "Are you sure you want to clear this assistant mapping?"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:290
-msgid "Assistant mapping cleared."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:291
-msgid "Select an assistant..."
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:292
-msgid "Auto-assign available assistants"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:293
-msgid "Show section"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:294
-msgid "Hide section"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:295
-msgid "Toggle password visibility"
-msgstr ""
-
-#: includes/providers/openai/class-openai-settings-provider.php:296
-msgid "Save changes to see assistant mappings."
-msgstr ""
-
-# Logs Manager
-#: includes/core/class-logs-manager.php:610
-msgid "Database logging is currently disabled. Logs are only being written to the WordPress error log and post meta. Enable database logging in PolyTrans settings to view logs here."
-msgstr ""
-
-#: includes/core/class-logs-manager.php:612
-msgid "Logs database table does not exist. Logs are only being written to the WordPress error log and post meta."
-msgstr ""
-
-#: includes/core/class-logs-manager.php:613
-msgid "Go to Settings"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:656
-msgid "PolyTrans Logs"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:660
-msgid "Auto-refresh every:"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:662
-msgid "Disabled"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:663
-msgid "5 seconds"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:664
-msgid "10 seconds"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:665
-msgid "30 seconds"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:666
-msgid "1 minute"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:667
-msgid "5 minutes"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:670
-msgid "Pause"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:672
-msgid "Refresh now"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:673
-msgid "Refresh Now"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:683
-msgid "Filter by level"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:685
-msgid "All levels"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:686
-msgid "Info"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:687
-msgid "Warning"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:688
-msgid "Error"
-msgstr ""
-
-#: includes/core/class-logs-manager.php:691
-msgid "Filter by source"
-msgstr ""
-
-# Tag Translation UI Strings
-#: includes/menu/class-tag-translation.php:148
-msgid "This view lets you manage translations for the tags specified in the Translation Settings. You can set translations for each language, and use the import/export functionality to manage translations in bulk."
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:149
-msgid "Note:"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:149
-msgid "To add or remove tags from the translation list, please go to %s."
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:149
-msgid "Translation Settings → Tag Settings"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:154
-msgid "Export CSV"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:155
-msgid "Import CSV"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:158
-msgid "Import"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:159
-msgid "Cancel"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:179
-msgid "Tag"
-msgstr ""
-
-#: includes/menu/class-tag-translation.php:183
+#: includes/class-polytrans.php:190
+#: includes/Menu/UsageMenu.php:202
 msgid "Translation"
 msgstr ""
 
-#: includes/menu/class-tag-translation.php:207
-msgid "Enter or select tag..."
+#: includes/class-polytrans.php:200
+msgid "Translation Scheduler"
 msgstr ""
 
-#: includes/menu/class-tag-translation.php:234
-msgid "Invalid parameters."
+#. translators: %s: error message
+#: includes/Core/BackgroundProcessor.php:253
+#, php-format
+msgid "Background process failed: %s"
 msgstr ""
 
-#: includes/menu/class-tag-translation.php:273
-msgid "Translation saved successfully."
+#: includes/Core/BackgroundProcessor.php:379
+msgid "Translation failed: Post not found."
 msgstr ""
 
-#: includes/menu/class-tag-translation.php:396
-msgid "No CSV data provided."
+#. translators: %s: translation provider name
+#: includes/Core/BackgroundProcessor.php:398
+#, php-format
+msgid "Starting translation with %s."
 msgstr ""
 
-#: includes/menu/class-tag-translation.php:415
-msgid "Invalid CSV format or no data rows."
+#. translators: %s: translation provider name
+#: includes/Core/BackgroundProcessor.php:488
+#, php-format
+msgid "Translation provider %s not found."
 msgstr ""
 
-#: includes/menu/class-tag-translation.php:469
-msgid "%d tag translations imported successfully."
+#: includes/Core/BackgroundProcessor.php:511
+msgid "Unknown translation error."
 msgstr ""
 
-# Translation Settings Core Strings
-#: includes/core/class-translation-settings.php:54
+#: includes/Core/BackgroundProcessor.php:548
+msgid "Failed to process translation."
+msgstr ""
+
+#. translators: %1$s: edit post URL, %2$d: created post ID
+#: includes/Core/BackgroundProcessor.php:561
+#: includes/Core/TranslationExtension.php:473
+#, php-format
+msgid "Translation completed successfully. New post ID: <a href=\"%1$s\">%2$d</a>"
+msgstr ""
+
+#. translators: %s: error message
+#. translators: %s: error message describing why the translation failed
+#: includes/Core/BackgroundProcessor.php:607
+#: includes/Core/TranslationExtension.php:358
+#: includes/Receiver/Managers/StatusManager.php:183
+#, php-format
+msgid "Translation failed: %s"
+msgstr ""
+
+#. translators: %s: URL to system logs page
+#: includes/Core/BackgroundProcessor.php:624
+#, php-format
+msgid "Process complete. View detailed <a href=\"%s\" target=\"_blank\">system logs</a>."
+msgstr ""
+
+#. translators: %s: name of the PHP constant that enables unauthenticated endpoints.
+#: includes/Core/EndpointAuth.php:95
+#, php-format
+msgid "The receiver authentication method is set to \"none\", so the translation endpoints are closed. Set a secret under Translations → Settings → Advanced, or define %s as true in wp-config.php if this site really should accept unauthenticated requests."
+msgstr ""
+
+#: includes/Core/LogsManager.php:345
+msgid "Database logging is currently disabled. Logs are only being written to the WordPress error log and post meta. Enable database logging under Translations → Settings to view logs here."
+msgstr ""
+
+#: includes/Core/LogsManager.php:347
+msgid "Logs database table does not exist. Logs are only being written to the WordPress error log and post meta."
+msgstr ""
+
+#: includes/Core/LogsManager.php:348
+msgid "Go to Settings"
+msgstr ""
+
+#. translators: %d: number of log entries deleted
+#: includes/Core/LogsManager.php:360
+#, php-format
+msgid "%d log entry cleared."
+msgid_plural "%d log entries cleared."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: API parameter name, 2: comma separated list of accepted values
+#: includes/Core/ModelCapabilities.php:939
+#, php-format
+msgid "Reasoning model: uses %1$s (%2$s); a temperature only applies with effort \"none\"."
+msgstr ""
+
+#. translators: 1: API parameter name, 2: comma separated list of accepted values, 3: minimum temperature, 4: maximum temperature
+#: includes/Core/ModelCapabilities.php:948
+#, php-format
+msgid "Reasoning model: accepts %1$s (%2$s) and a temperature (%3$s-%4$s)."
+msgstr ""
+
+#. translators: 1: API parameter name, 2: comma separated list of accepted values
+#: includes/Core/ModelCapabilities.php:958
+#, php-format
+msgid "Reasoning model: uses %1$s (%2$s) instead of temperature."
+msgstr ""
+
+#. translators: 1: minimum temperature, 2: maximum temperature
+#: includes/Core/ModelCapabilities.php:967
+#, php-format
+msgid "Classic model: uses temperature (%1$s-%2$s)."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:973
+msgid "This model exposes neither temperature nor reasoning effort."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1200
+msgid "This model only accepts a temperature while reasoning is turned off; the plugin then sends reasoning_effort \"none\" alongside it."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1235
+msgid "Chat Completions accepts none, low, medium, high, xhigh. The \"max\" level exists only on the /responses endpoint, which the plugin switches to automatically when you select it."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1252
+msgid "Sent through /responses, which is the only endpoint offering the \"max\" level for this model."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1271
+msgid "Served only through /responses and only at effort \"high\"."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1288
+msgid "Served only through /responses. Accepts medium, high and xhigh - the cheaper levels are rejected."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1309
+msgid "Accepts reasoning_effort: none, low, medium, high, xhigh. Temperature only works together with effort \"none\"."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1325
+msgid "Sent through /responses as reasoning.effort: none, low, medium, high, xhigh."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1347
+msgid "Accepts reasoning_effort: none, low, medium, high. Temperature only works together with effort \"none\"."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1362
+msgid "Sent through /responses as reasoning.effort: none, low, medium, high."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1382
+msgid "GPT-5 rejects temperature and accepts reasoning_effort: minimal, low, medium, high."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1397
+msgid "Sent through /responses as reasoning.effort: minimal, low, medium, high."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1417
+msgid "o-series reasoning models reject temperature and accept reasoning_effort: low, medium, high, xhigh."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1431
+msgid "Sent through /responses, which for the o-series accepts only low, medium and high - xhigh exists on Chat Completions."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1460
+msgid "Temperature is deprecated on this model - use effort instead."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1473
+msgid "Claude accepts output_config.effort: low, medium, high, xhigh, max. The API default is high."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1499
+msgid "Claude 4.6 accepts output_config.effort: low, medium, high, max, and still accepts a temperature."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1524
+msgid "Claude Opus 4.5 accepts output_config.effort: low, medium, high, and still accepts a temperature."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1554
+msgid "This model has no effort parameter - effort maps to thinking.budget_tokens (minimum 1024). Temperature may only be 1 while thinking, so the plugin omits it."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1585
+#: includes/Core/ModelCapabilities.php:1609
+msgid "Google recommends leaving temperature at 1.0 for Gemini 3 models."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1597
+msgid "Accepts thinkingConfig.thinkingLevel: minimal, low, medium, high. Thinking cannot be disabled on Gemini 3."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1620
+msgid "Gemini Pro accepts thinkingConfig.thinkingLevel: low, medium, high. Thinking cannot be disabled on Gemini 3."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1643
+msgid "Gemini 2.5 rejects thinkingLevel and uses thinkingConfig.thinkingBudget. Pro always thinks, so the budget cannot be 0."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1666
+msgid "Gemini 2.5 rejects thinkingLevel and uses thinkingConfig.thinkingBudget (0 disables thinking on Flash)."
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1707
+msgid "Unknown model (assuming temperature support)"
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1856
+#: includes/PostProcessing/Steps/AiAssistantStep.php:313
+msgid "None"
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1857
+#: includes/PostProcessing/Steps/AiAssistantStep.php:314
+msgid "Minimal"
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1858
+#: includes/PostProcessing/Steps/AiAssistantStep.php:315
+msgid "Low"
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1859
+#: includes/PostProcessing/Steps/AiAssistantStep.php:316
+msgid "Medium"
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1860
+#: includes/PostProcessing/Steps/AiAssistantStep.php:317
+msgid "High"
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1861
+#: includes/PostProcessing/Steps/AiAssistantStep.php:318
+msgid "Extra high"
+msgstr ""
+
+#: includes/Core/ModelCapabilities.php:1862
+#: includes/PostProcessing/Steps/AiAssistantStep.php:319
+msgid "Maximum"
+msgstr ""
+
+#. translators: %s is the canonical level name
+#: includes/Core/ModelCapabilities.php:1871
+#, php-format
+msgid "%s (thinking disabled)"
+msgstr ""
+
+#. translators: 1: canonical level name, 2: number of thinking tokens
+#: includes/Core/ModelCapabilities.php:1878
+#, php-format
+msgid "%1$s (%2$s thinking tokens)"
+msgstr ""
+
+#: includes/Core/PluginInfo.php:29
+#: includes/Menu/SettingsMenu.php:61
+msgid "Translations"
+msgstr ""
+
+#: includes/Core/TranslationExtension.php:136
+msgid "External translation process started."
+msgstr ""
+
+#: includes/Core/TranslationMetaBox.php:38
+msgid "Prepared by Human"
+msgstr ""
+
+#: includes/Core/TranslationMetaBox.php:39
+msgid "Translation done by Machine"
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:51
+msgid "Publish"
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:52
+msgid "Draft"
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:53
+msgid "Pending Review"
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:54
+msgid "Same as source"
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:90
+#: includes/Core/TranslationSettings.php:194
+#: includes/Menu/AssistantsMenu.php:935
+#: includes/Menu/AssistantsMenu.php:1091
+#: includes/Menu/AssistantsMenu.php:1124
+#: includes/Menu/PostprocessingMenu.php:1172
+#: includes/Menu/PostprocessingMenu.php:1220
+#: includes/Menu/PostprocessingMenu.php:1261
+#: includes/Menu/PostprocessingMenu.php:1326
+#: includes/Menu/PostprocessingMenu.php:1377
+#: includes/Menu/PostprocessingMenu.php:1425
+#: includes/Menu/PostprocessingMenu.php:1472
+#: includes/Menu/PostprocessingMenu.php:1546
+#: includes/Menu/PostprocessingMenu.php:1574
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:804
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:845
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1005
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1141
 msgid "Security check failed."
 msgstr ""
 
-#: includes/core/class-translation-settings.php:96
+#: includes/Core/TranslationSettings.php:95
+#: includes/Menu/AssistantsMenu.php:940
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:808
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:849
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1009
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:1145
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:103
+msgid "Provider ID is required."
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:108
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:814
+msgid "API key is required."
+msgstr ""
+
+#. translators: %s: provider identifier
+#: includes/Core/TranslationSettings.php:118
+#, php-format
+msgid "Provider \"%s\" not found."
+msgstr ""
+
+#. translators: %s: provider identifier
+#: includes/Core/TranslationSettings.php:126
+#, php-format
+msgid "Settings provider not found for \"%s\"."
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:141
+#: includes/Core/TranslationSettings.php:165
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:823
+msgid "Invalid API key."
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:145
+msgid "Validation failed due to an error: "
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:157
+msgid "API key cannot be empty."
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:163
+#: includes/Menu/SettingsMenu.php:132
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:821
+msgid "API key is valid!"
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:177
+msgid "You do not have permission to change these settings."
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:329
+msgid "Some provider/assistant mappings are invalid: "
+msgstr ""
+
+#: includes/Core/TranslationSettings.php:382
 msgid "Settings saved."
 msgstr ""
 
-#: includes/core/class-translation-settings.php:134
-msgid "Translation Settings"
+#: includes/Core/TranslationSettings.php:616
+msgid "No languages configured. Please configure languages in Basic Settings first."
 msgstr ""
 
-#: includes/core/class-translation-settings.php:135
-msgid "Configure translation workflow for each language. You can specify the default post status after translation, assign a reviewer, and customize the emails sent to the reviewer and author."
+#: includes/Core/TranslationSettings.php:623
+msgid "No language pairs available."
 msgstr ""
 
-#: includes/core/class-translation-settings.php:139
-msgid "Translation Provider"
+#: includes/Core/UsageMetaBox.php:49
+msgid "AI Cost"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:140
-msgid "Basic Settings"
+#: includes/Core/UsageMetaBox.php:88
+msgid "No AI calls recorded for this post."
 msgstr ""
 
-#: includes/core/class-translation-settings.php:141
-msgid "Tag Settings"
+#: includes/Core/UsageReport.php:808
+msgid "not reported"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:142
-msgid "Email Settings"
+#. translators: 1: range start, 2: range end, 3: timezone name.
+#: includes/Core/UsageWindow.php:482
+#, php-format
+msgid "%1$s to %2$s (%3$s)"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:148
-msgid "Advanced Settings"
+#: includes/Core/UsageWindow.php:600
+msgid "Last 24 hours"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:157
-msgid "Choose which translation service to use for automatic translations."
+#: includes/Core/UsageWindow.php:601
+msgid "Today"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:173
-msgid "Allowed Source Languages"
+#: includes/Core/UsageWindow.php:602
+msgid "Yesterday"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:174
-msgid "Select which source languages are allowed for automatic translation. Only posts in these languages will be considered as sources for translation."
+#: includes/Core/UsageWindow.php:603
+msgid "Last 7 days"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:184
-msgid "Allowed Target Languages"
+#: includes/Core/UsageWindow.php:604
+msgid "Last 30 days"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:185
-msgid "Select which target languages are allowed for automatic translation. Only these languages will be available as translation targets and shown in the configuration table below."
+#: includes/Core/UsageWindow.php:605
+msgid "Last 90 days"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:220
-msgid "Save Settings"
+#: includes/Core/UsageWindow.php:606
+msgid "Last 12 months"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:276
-msgid "Language"
+#: includes/Core/UsageWindow.php:607
+msgid "All time"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:277
-msgid "Post Status After Translation"
+#: includes/Core/UsageWindow.php:608
+msgid "Custom range"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:278
-msgid "Reviewer"
+#: includes/Core/UsageWindow.php:618
+msgid "Automatic resolution"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:296
-msgid "Choose the status for posts after translation in this language. \"Same as source\" means the translation will be published if the source is published, or draft if the source is draft."
+#: includes/Core/UsageWindow.php:619
+msgid "Hourly"
 msgstr ""
 
-#: includes/core/class-translation-settings.php:310
-msgid "Type to search user..."
+#: includes/Core/UsageWindow.php:620
+msgid "Daily"
 msgstr ""
 
-# Translation Scheduler Core Strings
-#: includes/scheduler/class-translation-scheduler.php:85
-msgid "This post is already a translation. Original post"
+#: includes/Core/UsageWindow.php:621
+msgid "Weekly"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:87
+#: includes/Core/UsageWindow.php:622
+msgid "Monthly"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:84
+#: includes/Menu/AssistantsMenu.php:85
+msgid "AI Assistants"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:178
+#: includes/Menu/AssistantsMenu.php:283
+msgid "Are you sure you want to delete this assistant?"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:179
+#: includes/Menu/AssistantsMenu.php:284
+#: includes/Menu/AssistantsMenu.php:696
+msgid "Assistant saved successfully."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:180
+#: includes/Menu/AssistantsMenu.php:285
+#: includes/Menu/AssistantsMenu.php:700
+msgid "Failed to save assistant."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:181
+#: includes/Menu/AssistantsMenu.php:286
+#: includes/Menu/AssistantsMenu.php:728
+msgid "Assistant deleted successfully."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:182
+#: includes/Menu/AssistantsMenu.php:287
+#: includes/Menu/AssistantsMenu.php:730
+msgid "Failed to delete assistant."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:183
+#: includes/Menu/AssistantsMenu.php:288
+#: includes/Menu/PostprocessingMenu.php:185
+#: includes/Menu/PostprocessingMenu.php:258
+#: includes/Menu/SettingsMenu.php:126
+#: includes/Menu/TagTranslation.php:85
+#: includes/Scheduler/TranslationScheduler.php:73
+msgid "Loading..."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:184
+#: includes/Menu/AssistantsMenu.php:289
+#: includes/Menu/SettingsMenu.php:147
+msgid "This field is required."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:185
+#: includes/Menu/AssistantsMenu.php:290
+#: includes/Menu/PostprocessingMenu.php:206
+#: includes/Menu/SettingsMenu.php:139
+#: includes/PostProcessing/Steps/AiAssistantStep.php:312
+#: includes/Providers/ReasoningEffortField.php:68
+msgid "Provider default"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:186
+#: includes/Menu/AssistantsMenu.php:291
+msgid "This model does not accept a temperature parameter."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:190
+#: includes/Menu/AssistantsMenu.php:524
+#: includes/Providers/OpenAI/OpenAIProvider.php:37
+msgid "OpenAI"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:194
+#: includes/Menu/AssistantsMenu.php:528
+msgid "Claude (Anthropic)"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:198
+#: includes/Menu/AssistantsMenu.php:532
+msgid "Gemini (Google)"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:203
+#: includes/Menu/AssistantsMenu.php:295
+msgid "Text"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:204
+#: includes/Menu/AssistantsMenu.php:296
+msgid "JSON"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:585
+#: includes/Menu/AssistantsMenu.php:715
+#: includes/Menu/AssistantsMenu.php:745
+#: includes/Menu/AssistantsMenu.php:776
+#: includes/Menu/AssistantsMenu.php:969
+#: includes/Menu/AssistantsMenu.php:1096
+#: includes/Menu/AssistantsMenu.php:1129
+#: includes/Menu/AssistantsMenu.php:1179
+#: includes/Menu/AssistantsMenu.php:1202
+#: includes/Menu/AssistantsMenu.php:1243
+#: includes/Menu/AssistantsMenu.php:1277
+#: includes/Menu/AssistantsMenu.php:1330
+#: includes/Menu/AssistantsMenu.php:1383
+#: includes/Menu/AssistantsMenu.php:1418
+#: includes/Menu/AssistantsMenu.php:1472
+#: includes/Menu/PostprocessingMenu.php:1177
+#: includes/Menu/PostprocessingMenu.php:1225
+#: includes/Menu/PostprocessingMenu.php:1266
+#: includes/Menu/PostprocessingMenu.php:1331
+#: includes/Menu/PostprocessingMenu.php:1382
+#: includes/Menu/PostprocessingMenu.php:1430
+#: includes/Menu/PostprocessingMenu.php:1477
+#: includes/Menu/PostprocessingMenu.php:1550
+#: includes/Menu/PostprocessingMenu.php:1578
+msgid "Permission denied."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:629
+msgid "Required fields are missing."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:637
+msgid "System Instructions are required for this provider."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:784
+#: includes/Menu/PostprocessingMenu.php:791
+msgid "Migration completed with errors."
+msgstr ""
+
+#. translators: %1$d: number of steps migrated, %2$d: number of assistants created
+#: includes/Menu/AssistantsMenu.php:791
+#, php-format
+msgid "Migration completed successfully! Migrated %1$d steps and created %2$d assistants."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:882
+#: includes/Menu/PostprocessingMenu.php:157
+msgid "Global setting"
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:1011
+msgid "Test content is required."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:1102
+#: includes/Menu/PostprocessingMenu.php:1560
+msgid "Invalid job type."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:1135
+#: includes/Menu/PostprocessingMenu.php:1584
+msgid "Missing job ID."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:1141
+#: includes/Menu/PostprocessingMenu.php:1590
+msgid "Job not found or expired."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:1479
+msgid "Assistant must be saved before its description can be updated."
+msgstr ""
+
+#: includes/Menu/AssistantsMenu.php:1498
+msgid "Assistant description saved."
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:37
+#: includes/Menu/LogsMenu.php:38
+msgid "Logs"
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:74
+msgid "Show Context"
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:75
+msgid "Hide Context"
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:76
+#: includes/Menu/SettingsMenu.php:135
+msgid "Refreshing..."
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:77
+msgid "Auto-refresh disabled"
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:78
+msgid "Paused"
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:79
+msgid "Auto-refreshing every"
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:80
+msgid "seconds"
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:81
+msgid "Pause"
+msgstr ""
+
+#: includes/Menu/LogsMenu.php:82
+msgid "Resume"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:81
+msgid "Post-Processing Workflows"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:82
+msgid "Post-Processing"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:92
+#: includes/Menu/PostprocessingMenu.php:93
+#: includes/Menu/PostprocessingMenu.php:267
+msgid "Execute Workflow"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:177
+msgid "Are you sure you want to delete this workflow?"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:178
+msgid "Create a copy of this workflow?"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:179
+#: includes/Menu/PostprocessingMenu.php:571
+msgid "Workflow saved successfully!"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:180
+msgid "Error saving workflow."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:181
+msgid "Workflow deleted successfully!"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:182
+msgid "Error deleting workflow."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:183
+msgid "Test completed successfully!"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:184
+msgid "Test failed."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:186
+msgid "Add Step"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:187
+msgid "Remove Step"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:188
+msgid "Move Up"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:189
+msgid "Move Down"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:190
+msgid "Clear"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:191
+msgid "No provider selected. A random enabled provider will be used."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:192
+#: includes/Menu/PostprocessingMenu.php:281
+msgid "All languages"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:193
+msgid "— All languages —"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:194
+msgid "Select a specific language or \"All languages\" to run this workflow for any translation target"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:195
+msgid "Enable workflow"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:196
+msgid "Disable workflow"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:197
+msgid "Enabled"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:198
+msgid "Disabled"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:199
+msgid "This will migrate legacy AI assistant steps in this workflow to managed assistants. Unsaved editor changes will not be included. Continue?"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:200
+msgid "Migrate this workflow"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:201
+msgid "Migrating..."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:202
+msgid "Migration failed. Please check logs."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:203
+#: includes/PostProcessing/Steps/AiAssistantStep.php:300
+msgid "Temperature"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:204
+msgid "AI creativity level (lower = focused, higher = creative)"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:205
+#: includes/PostProcessing/Steps/AiAssistantStep.php:309
+#: includes/Providers/ReasoningEffortField.php:62
+msgid "Reasoning Effort"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:222
+#: includes/Menu/SettingsMenu.php:108
+msgid "No users found."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:223
+#: includes/Menu/SettingsMenu.php:109
+msgid "Searching users..."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:224
+#: includes/Menu/SettingsMenu.php:110
+msgid "Clear selection"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:225
+#: includes/Menu/SettingsMenu.php:111
+msgid "Type to search users..."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:226
+#: includes/Menu/SettingsMenu.php:112
+msgid "Type at least 2 characters to search."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:259
+msgid "Searching..."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:260
+msgid "Select workflow..."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:261
+msgid "Select a post..."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:262
+msgid "No workflows available"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:263
+msgid "No posts found"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:264
+#: includes/PostProcessing/WorkflowMetabox.php:91
+msgid "Executing..."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:265
+msgid "Verifying..."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:266
+msgid "Verify"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:268
+msgid "Execute Another Workflow"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:269
+msgid "View Post"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:270
+msgid "Edit Post"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:271
+msgid "Success!"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:272
+msgid "Failed"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:273
+#: includes/PostProcessing/WorkflowMetabox.php:93
+msgid "Error"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:274
+msgid "This workflow is already running on this post."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:275
+msgid "Selected workflow does not exist."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:276
+msgid "Selected post does not exist."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:277
+msgid "This post does not have a translation in the selected language."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:278
+msgid "Post translation language does not match workflow language."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:279
+msgid "You do not have permission to execute workflows on this post."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:280
+msgid "Execution timed out. Please check logs for details."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:561
+#: includes/Menu/PostprocessingMenu.php:576
+msgid "Failed to save workflow."
+msgstr ""
+
+#. translators: 1: option name entered in the workflow, 2: required prefix
+#: includes/Menu/PostprocessingMenu.php:604
+#, php-format
+msgid "Option \"%1$s\": a workflow may only save to options whose name starts with \"%2$s\"."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:686
+msgid "Workflow enabled"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:687
+msgid "Workflow disabled"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:724
+msgid "Workflow duplicated successfully!"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:771
+msgid "Security check failed"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:776
+msgid "Insufficient permissions"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:783
+msgid "No workflow ID provided"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:799
+msgid "No legacy AI assistant steps were found in this workflow."
+msgstr ""
+
+#. translators: %1$d: number of steps migrated, %2$d: number of assistants created
+#: includes/Menu/PostprocessingMenu.php:808
+#, php-format
+msgid "Migration completed successfully. Migrated %1$d steps and created %2$d assistants."
+msgstr ""
+
+#. translators: %1$s: post language code, %2$s: workflow target language code
+#: includes/Menu/PostprocessingMenu.php:887
+#, php-format
+msgid "Selected post is in %1$s but workflow requires %2$s"
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:1389
+#: includes/Menu/PostprocessingMenu.php:1437
+msgid "Workflow payload is required."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:1487
+msgid "Workflow must be saved before its description can be updated."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:1515
+msgid "Workflow step not found."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:1525
+msgid "Failed to save workflow description."
+msgstr ""
+
+#: includes/Menu/PostprocessingMenu.php:1532
+msgid "Workflow description saved."
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:72
+#: includes/Menu/SettingsMenu.php:73
+msgid "Overview"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:82
+#: includes/Menu/SettingsMenu.php:83
+msgid "Settings"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:127
+msgid "Saving..."
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:128
+msgid "Settings saved successfully!"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:130
+msgid "Please enter an API key"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:131
+msgid "Validating..."
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:133
+msgid "Invalid API key"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:134
+msgid "Failed to validate API key. Please try again."
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:136
+msgid "Models refreshed"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:137
+msgid "No models available"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:138
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:767
+msgid "None selected"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:140
+msgid "Dismiss this notice"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:141
+#: includes/Menu/TagTranslation.php:86
+#: includes/Scheduler/TranslationScheduler.php:72
+msgid "An error occurred. Please try again."
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:142
+msgid "Are you sure you want to delete this item?"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:143
+msgid "Testing connection..."
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:144
+msgid "Connection successful!"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:145
+msgid "Connection failed. Please check your settings."
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:146
+msgid "Please enter a valid URL."
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:148
+msgid "All"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:149
+msgid "None (Direct)"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:150
+msgid "Remove"
+msgstr ""
+
+#: includes/Menu/SettingsMenu.php:185
+#: includes/Menu/SettingsMenu.php:196
+#: includes/Menu/SettingsMenu.php:219
+#: includes/Menu/SettingsMenu.php:235
+msgid "Insufficient permissions."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:51
+#: includes/Menu/TagTranslation.php:52
+msgid "Tag Translations"
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:75
+msgid "Translation saved!"
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:76
+msgid "Please select a CSV file."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:77
+msgid "Importing..."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:78
+msgid "Import complete!"
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:79
+msgid "Import failed. Please check the CSV format."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:80
+msgid "Are you sure you want to delete this translation?"
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:81
+msgid "Deleting..."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:82
+msgid "Failed to delete translation."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:83
+msgid "Search tags..."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:84
+msgid "No tags found."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:146
+msgid "Approved"
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:147
+msgid "Other"
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:302
+msgid "Invalid parameters."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:348
+msgid "Translation saved successfully."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:479
+msgid "No CSV data provided."
+msgstr ""
+
+#: includes/Menu/TagTranslation.php:498
+msgid "Invalid CSV format or no data rows."
+msgstr ""
+
+#. translators: %d: number of imported translations
+#: includes/Menu/TagTranslation.php:562
+#, php-format
+msgid "%d tag translations imported successfully."
+msgstr ""
+
+#: includes/Menu/UsageMenu.php:46
+#: includes/Menu/UsageMenu.php:47
+msgid "AI Costs"
+msgstr ""
+
+#: includes/Menu/UsageMenu.php:88
+msgid "You do not have permission to view this page."
+msgstr ""
+
+#: includes/Menu/UsageMenu.php:203
+msgid "Workflow step"
+msgstr ""
+
+#: includes/Menu/UsageMenu.php:204
+msgid "Assistant test"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ArticlesDataProvider.php:34
+msgid "Recent Articles Provider"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ArticlesDataProvider.php:95
+msgid "Array of recent published articles with full data"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ArticlesDataProvider.php:99
+msgid "Number of recent articles retrieved"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ArticlesDataProvider.php:103
+msgid "Formatted summary of recent articles for AI processing"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ArticlesDataProvider.php:107
+msgid "Title of article at index X (0-based)"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ArticlesDataProvider.php:111
+msgid "Excerpt of article at index X"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ArticlesDataProvider.php:115
+msgid "URL of article at index X"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ArticlesDataProvider.php:119
+msgid "Categories of article at index X"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ContextDataProvider.php:32
+msgid "Context Data Provider"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ContextDataProvider.php:92
+msgid "Complete site context information"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ContextDataProvider.php:96
+msgid "Site name/title"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ContextDataProvider.php:100
+msgid "Site URL"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ContextDataProvider.php:104
+msgid "Site default language"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ContextDataProvider.php:108
+msgid "Array of recent posts (last 20)"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ContextDataProvider.php:112
+msgid "Source language of the translation"
+msgstr ""
+
+#: includes/PostProcessing/Providers/ContextDataProvider.php:116
+msgid "Target language of the translation"
+msgstr ""
+
+#: includes/PostProcessing/Providers/MetaDataProvider.php:32
+msgid "Meta Data Provider"
+msgstr ""
+
+#: includes/PostProcessing/Providers/MetaDataProvider.php:85
+msgid "All custom fields from original post"
+msgstr ""
+
+#: includes/PostProcessing/Providers/MetaDataProvider.php:89
+msgid "All custom fields from translated post"
+msgstr ""
+
+#: includes/PostProcessing/Providers/MetaDataProvider.php:93
+msgid "Specific custom field from original post"
+msgstr ""
+
+#: includes/PostProcessing/Providers/MetaDataProvider.php:97
+msgid "Specific custom field from translated post"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:59
+msgid "Post Data Provider"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:191
+#: includes/PostProcessing/Providers/PostDataProvider.php:220
+msgid "Translated post title"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:195
+#: includes/PostProcessing/Providers/PostDataProvider.php:224
+msgid "Translated post content"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:199
+#: includes/PostProcessing/Providers/PostDataProvider.php:228
+msgid "Translated post excerpt"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:204
+msgid "Original post title"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:208
+msgid "Original post content"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:212
+msgid "Original post excerpt"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:216
+msgid "Original post meta field"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:232
+msgid "Translated post meta field"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:237
+msgid "Original post title (legacy)"
+msgstr ""
+
+#: includes/PostProcessing/Providers/PostDataProvider.php:241
+msgid "Translated post title (legacy)"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:33
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:412
+msgid "AI Assistant"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:41
+msgid "Process content using an AI assistant with custom system prompt and user message templates"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:255
+msgid "System Prompt"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:256
+msgid "Instructions for the AI assistant. Use {variable_name} to include data from context."
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:262
+msgid "User Message Template"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:263
+msgid "Template for the user message. Use {variable_name} to include data from context."
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:270
+msgid "AI Model"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:271
+msgid "OpenAI model to use for this step (overrides global setting)"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:273
+msgid "Use Global Setting"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:284
+msgid "Expected Response Format"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:285
+msgid "How the AI should format its response"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:287
+msgid "Plain Text"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:288
+msgid "JSON Object"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:294
+msgid "Output Variables"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:295
+msgid "Comma-separated list of variable names to extract from JSON response"
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:301
+msgid "AI creativity level (0.0 = focused, 1.0 = creative). Ignored by reasoning models."
+msgstr ""
+
+#: includes/PostProcessing/Steps/AiAssistantStep.php:310
+msgid "Used instead of temperature by reasoning models. Translated to the provider-native parameter (OpenAI reasoning_effort, Gemini thinkingConfig.thinkingLevel, Claude output_config.effort)."
+msgstr ""
+
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:41
+msgid "Managed AI Assistant"
+msgstr ""
+
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:49
+msgid "Use a centrally managed AI assistant with Twig variable interpolation"
+msgstr ""
+
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:399
+msgid "Select an assistant..."
+msgstr ""
+
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:413
+msgid "Select a managed AI assistant configured in the Assistants menu"
+msgstr ""
+
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:419
+msgid "This step uses assistants configured in Translations > AI Assistants. The assistant's prompt template will be rendered with Twig using the workflow context variables."
+msgstr ""
+
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:431
+msgid "No assistant selected"
+msgstr ""
+
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:440
+msgid "Provider:"
+msgstr ""
+
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:441
+msgid "Model:"
+msgstr ""
+
+#: includes/PostProcessing/Steps/ManagedAssistantStep.php:442
+msgid "Response Format:"
+msgstr ""
+
+#: includes/PostProcessing/Steps/PredefinedAssistantStep.php:36
+msgid "Predefined AI Assistant"
+msgstr ""
+
+#: includes/PostProcessing/Steps/PredefinedAssistantStep.php:44
+msgid "Use a predefined AI assistant from any enabled provider with pre-configured settings"
+msgstr ""
+
+#: includes/PostProcessing/Steps/PredefinedAssistantStep.php:260
+msgid "Loading assistants..."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:42
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:412
+msgid "Workflow data is required."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:45
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:401
+msgid "Select a workflow step to refine."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:53
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:216
+msgid "Selected workflow step is not a refinable assistant step."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:64
+msgid "Selected post was not found."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:112
+msgid "Failed to persist workflow run. Please retry."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:148
+msgid "Workflow run not found or expired. Run workflow again."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:151
+msgid "Run ID does not belong to the selected workflow step."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:244
+msgid "At least one evaluated workflow run is required."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:377
+msgid "Selected workflow step type cannot be updated by prompt refinement."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:407
+msgid "User message template cannot be empty."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:418
+msgid "Workflow was not found. Save the workflow before applying prompt changes."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:423
+msgid "Selected workflow step is not a custom AI assistant step."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:431
+msgid "The target workflow step changed since refinement started. Refresh the workflow and run refinement again before applying."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:447
+msgid "Failed to save workflow prompt changes."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:518
+msgid "Target assistant was not found."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:521
+msgid "Target assistant is inactive."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:529
+msgid "Custom AI assistant steps need both system prompt and user message to be refined."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:545
+msgid "Custom workflow AI step"
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:559
+msgid "Selected workflow step type cannot be refined."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:639
+msgid "Preserve the selected workflow step original purpose and existing behavioral contract while applying the refinement criteria."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:657
+msgid "Preserve the overall workflow purpose and final output quality while applying the selected step refinement criteria."
+msgstr ""
+
+#: includes/PostProcessing/Testing/WorkflowRefinementService.php:859
+msgid "Stored workflow run is missing assistant configuration."
+msgstr ""
+
+#: includes/PostProcessing/WorkflowMetabox.php:59
+msgid "Translation Workflows"
+msgstr ""
+
+#: includes/PostProcessing/WorkflowMetabox.php:92
+#: includes/PostProcessing/WorkflowMetabox.php:199
+msgid "Execute"
+msgstr ""
+
+#: includes/PostProcessing/WorkflowMetabox.php:94
+msgid "Success"
+msgstr ""
+
+#: includes/PostProcessing/WorkflowMetabox.php:95
+msgid "Execute this workflow on the current post?"
+msgstr ""
+
+#: includes/PostProcessing/WorkflowMetabox.php:138
+msgid "This post has no language assigned."
+msgstr ""
+
+#. translators: %s: language name wrapped in <strong> tags
+#: includes/PostProcessing/WorkflowMetabox.php:147
+#, php-format
+msgid "No workflows available for %s posts."
+msgstr ""
+
+#: includes/PostProcessing/WorkflowMetabox.php:156
+msgid "Create Workflow"
+msgstr ""
+
+#: includes/PostProcessing/WorkflowMetabox.php:164
+msgid "Workflow Running..."
+msgstr ""
+
+#. translators: %d: number of available workflows
+#: includes/PostProcessing/WorkflowMetabox.php:176
+#, php-format
+msgid "%d workflow(s) available:"
+msgstr ""
+
+#: includes/PostProcessing/WorkflowMetabox.php:188
+msgid "steps"
+msgstr ""
+
+#: includes/PostProcessing/WorkflowMetabox.php:210
+msgid "Advanced Execution"
+msgstr ""
+
+#: includes/PromptRefinement/DescriptionGeneratorService.php:70
+#: includes/PromptRefinement/DescriptionGeneratorService.php:101
+msgid "Selected workflow step was not found."
+msgstr ""
+
+#: includes/PromptRefinement/DescriptionGeneratorService.php:154
+msgid "Description generator did not return a usable description."
+msgstr ""
+
+#. translators: %s: provider ID
+#: includes/PromptRefinement/PromptChatRunner.php:32
+#, php-format
+msgid "Provider \"%s\" is not available for refinement."
+msgstr ""
+
+#: includes/PromptRefinement/PromptChatRunner.php:66
+msgid "Prompt refinement request failed."
+msgstr ""
+
+#: includes/PromptRefinement/PromptChatRunner.php:73
+msgid "Prompt refinement returned an empty response."
+msgstr ""
+
+#: includes/Providers/Claude/ClaudeChatClientAdapter.php:85
+msgid "Claude model is not selected. Please select a model in settings."
+msgstr ""
+
+#: includes/Providers/Claude/ClaudeProvider.php:26
+msgid "Claude"
+msgstr ""
+
+#: includes/Providers/Claude/ClaudeProvider.php:31
+msgid "AI-powered translation with Claude. Requires Claude API key and configured assistants."
+msgstr ""
+
+#: includes/Providers/Claude/ClaudeSettingsProvider.php:29
+msgid "Claude Configuration"
+msgstr ""
+
+#: includes/Providers/Claude/ClaudeSettingsProvider.php:34
+msgid "Configure your Claude API key and settings for AI-powered translations."
+msgstr ""
+
+#: includes/Providers/Gemini/GeminiChatClientAdapter.php:87
+msgid "Gemini model is not selected. Please select a model in settings."
+msgstr ""
+
+#: includes/Providers/Gemini/GeminiProvider.php:26
+msgid "Gemini"
+msgstr ""
+
+#: includes/Providers/Gemini/GeminiProvider.php:31
+msgid "AI-powered translation with Google Gemini. Requires Gemini API key and configured assistants or agents."
+msgstr ""
+
+#: includes/Providers/Gemini/GeminiSettingsProvider.php:29
+msgid "Gemini Configuration"
+msgstr ""
+
+#: includes/Providers/Gemini/GeminiSettingsProvider.php:34
+msgid "Configure your Gemini API key and settings for AI-powered translations."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAIChatClientAdapter.php:74
+#: includes/Providers/OpenAI/OpenAIResponsesClientAdapter.php:60
+msgid "OpenAI model is not selected. Please select a model in settings."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAIProvider.php:45
+msgid "AI-powered translation with custom assistants. Requires OpenAI API key and configured assistants."
+msgstr ""
+
+#. translators: %s: reason reported by the API, e.g. max_output_tokens
+#: includes/Providers/OpenAI/OpenAIResponsesClientAdapter.php:162
+#, php-format
+msgid "OpenAI returned an incomplete response (%s). Try a lower reasoning effort or a higher token limit."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:37
+msgid "OpenAI Configuration"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:45
+msgid "Configure your OpenAI API key and translation assistants for AI-powered translations."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:118
+msgid "API Key"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:129
+msgid "Validate"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:133
+msgid "Enter your OpenAI API key. It will be validated before saving."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:138
+msgid "Default Model"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:141
+msgid "Default OpenAI model to use for translations and AI Assistant steps. This can be overridden per workflow step."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:152
+msgid "Note:"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:153
+msgid "Assistant Mapping and Translation Path Rules have been moved to the"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:155
+msgid "Language Paths"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:157
+msgid "tab for better organization."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:295
+msgid "OpenAI API key is required."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:302
+msgid "At least one translation assistant must be configured."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:374
+msgid "No language pairs available. Please configure languages first."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:382
+msgid "Translation Pair"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:383
+msgid "Translation Path"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:384
+msgid "Assistant"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:403
+msgid "Direct"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:423
+msgid "Not selected"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:433
+msgid "No relevant language pairs available. Please check your source/target language selections and OpenAI source language configuration."
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:778
+msgid "Refresh models from OpenAI API"
+msgstr ""
+
+#: includes/Providers/OpenAI/OpenAISettingsProvider.php:778
+msgid "Refresh"
+msgstr ""
+
+#: includes/Providers/ReasoningEffortField.php:78
+msgid "How hard reasoning models should think by default. Translated to the provider-native parameter. Overridden per assistant and per workflow step."
+msgstr ""
+
+#. translators: %d: translated post ID
+#: includes/Receiver/Managers/StatusManager.php:90
+#, php-format
+msgid "Translation created (Post ID: %d). Running post-processing workflows..."
+msgstr ""
+
+#. translators: %d: translated post ID
+#: includes/Receiver/Managers/StatusManager.php:141
+#, php-format
+msgid "Translation completed. Post ID: %d"
+msgstr ""
+
+#. translators: %1$s: translation status, %2$s: number of hours
+#: includes/Receiver/Managers/StatusManager.php:332
+#, php-format
+msgid "Translation marked as failed after being stuck in \"%1$s\" status for %2$s hours."
+msgstr ""
+
+#. translators: %d: the ID of the newly created translated post
+#: includes/Receiver/TranslationReceiverExtension.php:137
+#, php-format
+msgid "Translation successfully created with post ID %d"
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:168
+msgid "Translation scheduled."
+msgstr ""
+
+#. translators: %s: transport mode (internal or external)
+#: includes/Scheduler/TranslationHandler.php:223
+#, php-format
+msgid "Translation process scheduled (mode: %s)."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:257
+msgid "Spawning background process for translation."
+msgstr ""
+
+#. translators: %s: URL to the logs page
+#: includes/Scheduler/TranslationHandler.php:280
+#, php-format
+msgid "Translation request queued in background process. <a href=\"%s\" target=\"_blank\">View logs</a> for more details."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:293
+msgid "Failed to start background process. Please check server configuration."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:321
+msgid "Failed to send translation request: No translation endpoint configured."
+msgstr ""
+
+#. translators: %s: translation endpoint URL
+#: includes/Scheduler/TranslationHandler.php:342
+#, php-format
+msgid "Sending translation request to external endpoint: %s"
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:351
+msgid "Failed to send translation request: Post not found."
+msgstr ""
+
+#. translators: %1$d: number of context articles, %2$s: target language code
+#: includes/Scheduler/TranslationHandler.php:402
+#, php-format
+msgid "Payload includes: source article + %1$d context articles in %2$s"
+msgstr ""
+
+#. translators: %s: target language code
+#: includes/Scheduler/TranslationHandler.php:418
+#, php-format
+msgid "No context articles found in %s - sending only source article"
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:504
+msgid "Translation request sent successfully to external endpoint. Awaiting response."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:521
+msgid "Cannot translate: the post does not exist."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:528
+msgid "another user"
+msgstr ""
+
+#. translators: %s: display name of the user currently editing the post
+#: includes/Scheduler/TranslationHandler.php:530
+#, php-format
+msgid "Cannot translate: the post is currently being edited by %s."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:540
+msgid "Cannot translate: the article has unsaved changes. Please save the post first."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:547
+msgid "Cannot translate: the article has unsaved changes or is marked as dirty."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:558
+msgid "Please select at least one target language for regional translation."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:565
+msgid "Invalid target language(s) selected."
+msgstr ""
+
+#: includes/Scheduler/TranslationHandler.php:751
+msgid "Translation retry initiated by user."
+msgstr ""
+
+#. translators: %s: uppercase language code
+#: includes/Scheduler/TranslationHandler.php:770
+#, php-format
+msgid "Translation retry started for %s"
+msgstr ""
+
+#. translators: %d: number of hours of inactivity
+#: includes/Scheduler/TranslationHandler.php:837
+#, php-format
+msgid "Translation automatically marked as failed after %d hours of inactivity."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:67
+msgid "Translating..."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:68
+msgid "Translation started!"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:69
+msgid "Translation scheduled successfully."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:70
+msgid "Translation completed!"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:71
+msgid "Translation failed. Please try again."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:74
+msgid "Please wait..."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:75
+msgid "Are you sure you want to clear this translation?"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:76
+msgid "This will restart the translation process. Continue?"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:77
+msgid "Clearing..."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:78
+msgid "Translation cleared."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:79
+msgid "Retrying translation..."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:80
+msgid "Translation restarted successfully."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:81
+msgid "Please select at least one target language."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:82
+msgid "Please select at least one language to add."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:83
+msgid "Additional translations started!"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:84
+msgid "Please save the post before scheduling translations."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:85
+msgid "Connection error. Please check your settings."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:86
+msgid "Processing..."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:87
+msgid "Edit Translation"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:88
+msgid "View Translation"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:117
+msgid "This post is already a translation"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:122
+msgid "Original post"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:124
 msgid "here"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:95
+#: includes/Scheduler/TranslationScheduler.php:129
+msgid "Detach from source"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:131
+msgid "This will remove the translation link, allowing this post to be used as a source for new translations."
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:138
 msgid "Translation Scope"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:97
+#: includes/Scheduler/TranslationScheduler.php:140
 msgid "Local (no translation)"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:98
+#: includes/Scheduler/TranslationScheduler.php:141
 msgid "Regional"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:99
+#: includes/Scheduler/TranslationScheduler.php:142
 msgid "Global"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:104
+#: includes/Scheduler/TranslationScheduler.php:146
 msgid "Target Languages"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:113
+#: includes/Scheduler/TranslationScheduler.php:153
+#: includes/Scheduler/TranslationScheduler.php:215
 msgid "Hold Ctrl (Windows/Linux) or Cmd (Mac) to select multiple languages."
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:117
+#: includes/Scheduler/TranslationScheduler.php:156
+#: includes/Scheduler/TranslationScheduler.php:217
 msgid "Needs review"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:119
+#: includes/Scheduler/TranslationScheduler.php:159
 msgid "Translate"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:133
-msgid "Completed"
+#: includes/Scheduler/TranslationScheduler.php:191
+msgid "Edit translation"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:135
-msgid "Edit"
+#: includes/Scheduler/TranslationScheduler.php:194
+msgid "Retry translation"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:140
-msgid "In Progress"
+#: includes/Scheduler/TranslationScheduler.php:197
+msgid "Clear this translation"
 msgstr ""
 
-#: includes/scheduler/class-translation-scheduler.php:144
-msgid "Not Started"
+#: includes/Scheduler/TranslationScheduler.php:206
+#: includes/Scheduler/TranslationScheduler.php:227
+msgid "Add More Languages"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:220
+msgid "Start Translation"
+msgstr ""
+
+#: includes/Scheduler/TranslationScheduler.php:221
+msgid "Cancel"
+msgstr ""
+
+#: includes/Workflows/Steps/ResolveTaxonomyStep.php:32
+msgid "Resolve Taxonomy"
 msgstr ""

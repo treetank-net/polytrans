@@ -1,9 +1,9 @@
 <table class="widefat fixed striped" id="translation-settings-table">
     <thead>
         <tr>
-            <th>{{ __('Language', 'treetank-trans') }}</th>
-            <th>{{ __('Post Status After Translation', 'treetank-trans') }}</th>
-            <th>{{ __('Reviewer', 'treetank-trans') }}</th>
+            <th>{{ __('Language', 'treetank-trans')|esc_html }}</th>
+            <th>{{ __('Post Status After Translation', 'treetank-trans')|esc_html }}</th>
+            <th>{{ __('Reviewer', 'treetank-trans')|esc_html }}</th>
         </tr>
     </thead>
     <tbody>
@@ -16,10 +16,10 @@
                 <td>
                     <select name="status[{{ lang|esc_attr }}]">
                         {% for val, label in statuses %}
-                            <option value="{{ val|esc_attr }}" {{ selected(row.status, val) }}>{{ label|esc_html }}</option>
+                            <option value="{{ val|esc_attr }}" {{ (row.status ~ '') == (val ~ '') ? 'selected' : '' }}>{{ label|esc_html }}</option>
                         {% endfor %}
                     </select>
-                    <br><small>{{ __('Choose the status for posts after translation in this language. "Same as source" means the translation will be published if the source is published, or draft if the source is draft.', 'treetank-trans') }}</small>
+                    <br><small>{{ __('Choose the status for posts after translation in this language. "Same as source" means the translation will be published if the source is published, or draft if the source is draft.', 'treetank-trans')|esc_html }}</small>
                 </td>
                 <td>
                     {% set reviewer_id = row.reviewer|default('none') %}
@@ -37,13 +37,13 @@
                         data-user-autocomplete-clear="#reviewer_clear_{{ lang|esc_attr }}">
                     <input type="hidden" name="reviewer[{{ lang|esc_attr }}]" id="reviewer_hidden_{{ lang|esc_attr }}" value="{{ reviewer_id|esc_attr }}">
                     <button type="button" class="button user-autocomplete-clear" id="reviewer_clear_{{ lang|esc_attr }}" data-lang="{{ lang|esc_attr }}" style="margin-left:0.5em;{% if reviewer_id == 'none' %}display:none;{% endif %}">&times;</button>
-                    <br><small>{{ __('Select a reviewer for this language. "None" disables review.', 'treetank-trans') }}</small>
+                    <br><small>{{ __('Select a reviewer for this language. "None" disables review.', 'treetank-trans')|esc_html }}</small>
                 </td>
             </tr>
         {% endfor %}
         {% if not has_target %}
             <tr>
-                <td colspan="3" style="text-align:center; color:#888;">{{ __('No target languages selected. Please select at least one target language above.', 'treetank-trans') }}</td>
+                <td colspan="3" style="text-align:center; color:#888;">{{ __('No target languages selected. Please select at least one target language above.', 'treetank-trans')|esc_html }}</td>
             </tr>
         {% endif %}
     </tbody>

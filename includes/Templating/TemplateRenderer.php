@@ -42,13 +42,6 @@ class TemplateRenderer
     private static string $templates_dir = '';
 
     /**
-     * Cache directory path
-     *
-     * @var string
-     */
-    private static string $cache_dir = '';
-
-    /**
      * Whether to enable debug mode
      *
      * @var bool
@@ -70,33 +63,17 @@ class TemplateRenderer
         // Configure directories
         $plugin_dir = dirname(__DIR__, 2);
         self::$templates_dir = $options['templates_dir'] ?? $plugin_dir . '/templates';
-        self::$cache_dir = $options['cache_dir'] ?? $plugin_dir . '/cache/twig-templates';
-        self::$debug = $options['debug'] ?? (defined('WP_DEBUG') && WP_DEBUG); 
+        self::$debug = $options['debug'] ?? (defined('WP_DEBUG') && WP_DEBUG);
 
-        // Enable caching in production
-        $use_cache = !self::$debug;
-
-        // Ensure cache directory exists
-        if ($use_cache && !file_exists(self::$cache_dir)) {
-            if (wp_mkdir_p(self::$cache_dir)) {
-                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Cache directory management
-                @chmod(self::$cache_dir, 0777);
-            } else {
-                $use_cache = false;
-            }
-        }
-
-        // Ensure templates directory exists
-        if (!file_exists(self::$templates_dir)) {
-            wp_mkdir_p(self::$templates_dir);
-        }
+        // No compile cache (see TwigEngine::init()): it would write into the plugin
+        // directory. The templates directory ships with the plugin and is never created.
 
         // Initialize Twig with FilesystemLoader
         $loader = new FilesystemLoader(self::$templates_dir);
         self::$twig = new Environment(
             $loader,
             [
-                'cache' =>  false,
+                'cache' => false,
                 'debug' => self::$debug,
                 'auto_reload' => self::$debug,
                 'strict_variables' => false,

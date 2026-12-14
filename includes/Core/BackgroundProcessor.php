@@ -127,11 +127,12 @@ class BackgroundProcessor
             ignore_user_abort(true);
         }
         if (function_exists('set_time_limit')) {
-            // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- Best-effort for background processing; disabled on some hosts.
-            @set_time_limit(0);
+            // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Background processing; PHP 8 removes a function listed in disable_functions, so function_exists() is the whole guard.
+            set_time_limit(0);
         }
-        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Buffer may be absent depending on server config.
-        @ob_end_flush();
+        if (ob_get_level() > 0) {
+            ob_end_flush();
+        }
         flush();
         if (function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();
@@ -189,8 +190,8 @@ class BackgroundProcessor
                 ignore_user_abort(true);
             }
             if (function_exists('set_time_limit')) {
-                // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- Best-effort for background processing; disabled on some hosts.
-                @set_time_limit(0);
+                // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Background processing; PHP 8 removes a function listed in disable_functions, so function_exists() is the whole guard.
+                set_time_limit(0);
             }
 
             // Log the start of processing
@@ -266,7 +267,7 @@ class BackgroundProcessor
     private static function spawn_http_request($args, $action)
     {
         // Generate a unique token for this process
-        $token = md5(uniqid(wp_rand(), true));
+        $token = strtolower(wp_generate_password(32, false, false));
 
         // Store the args in a transient
         // Note: No log_file needed for HTTP request - endpoint runs in WordPress context
@@ -345,7 +346,7 @@ class BackgroundProcessor
         // Get plugin settings
         $settings = get_option('polytrans_settings', []);
         $translation_provider = $settings['translation_provider'] ?? '';
-        $transport_mode = $settings['translation_transport_mode'] ?? 'external';
+        $transport_mode = $settings['translation_transport_mode'] ?? 'internal';
 
         // Status and log keys
         $status_key = '_polytrans_translation_status_' . $target_lang;

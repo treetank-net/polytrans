@@ -224,11 +224,11 @@
             let html = '<div style="border: 1px solid #ddd; border-radius: 4px; max-height: 300px; overflow-y: auto; background: #fff; position: absolute; z-index: 3;">';
 
             posts.slice(0, 10).forEach((post) => {
-                const postId = post.ID || post.id;
+                const postId = this.escapeHtml(post.ID || post.id);
                 const title = this.escapeHtml(post.post_title || post.title || 'Untitled');
-                const type = post.post_type || 'post';
+                const type = this.escapeHtml(post.post_type || 'post');
                 const language = post.language || '';
-                const languageName = language ? (polytransExecuteWorkflow.languages[language] || language.toUpperCase()) : '';
+                const languageName = this.escapeHtml(language ? (polytransExecuteWorkflow.languages[language] || language.toUpperCase()) : '');
 
                 html += `
                     <div class="post-search-result" data-post-id="${postId}" 
@@ -335,7 +335,7 @@
             this.selectedTranslatedPostId = data.translated_post.ID;
 
             const post = data.translated_post;
-            const languageName = polytransExecuteWorkflow.languages[post.language] || post.language.toUpperCase();
+            const languageName = this.escapeHtml(polytransExecuteWorkflow.languages[post.language] || post.language.toUpperCase());
 
             // Display selected post
             const html = `
@@ -345,12 +345,12 @@
                             ${this.escapeHtml(post.post_title)}
                         </div>
                         <div style="display: flex; gap: 15px; font-size: 13px; color: #666;">
-                            <span><strong>ID:</strong> ${post.ID}</span>
-                            <span><strong>Type:</strong> ${post.post_type}</span>
+                            <span><strong>ID:</strong> ${this.escapeHtml(post.ID)}</span>
+                            <span><strong>Type:</strong> ${this.escapeHtml(post.post_type)}</span>
                             <span><strong>Language:</strong> ${languageName}</span>
                         </div>
                     </div>
-                    <a href="${post.edit_url}" target="_blank" class="button button-secondary" style="flex-shrink: 0;">
+                    <a href="${this.escapeHtml(post.edit_url)}" target="_blank" class="button button-secondary" style="flex-shrink: 0;">
                         View Post
                     </a>
                 </div>
@@ -379,14 +379,14 @@
                         <th scope="row">Post:</th>
                         <td>
                             <strong>"${this.escapeHtml(data.translated_post.post_title)}"</strong><br>
-                            <small>ID: ${data.translated_post.ID} • ${data.translated_post.language.toUpperCase()} • ${data.translated_post.post_type}</small>
+                            <small>ID: ${this.escapeHtml(data.translated_post.ID)} • ${this.escapeHtml(data.translated_post.language.toUpperCase())} • ${this.escapeHtml(data.translated_post.post_type)}</small>
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">Workflow:</th>
                         <td>
                             <strong>${this.escapeHtml(this.currentWorkflow.name)}</strong> (${stepsCount} steps)<br>
-                            <small>Target Language: ${languageName}</small>
+                            <small>Target Language: ${this.escapeHtml(languageName)}</small>
                         </td>
                     </tr>
                 </table>
@@ -453,7 +453,7 @@
                         <p style="color: #666;">
                             ${this.escapeHtml(message)}
                         </p>
-                        ${elapsed ? `<p><small>Elapsed time: ${elapsed}s</small></p>` : ''}
+                        ${elapsed ? `<p><small>Elapsed time: ${this.escapeHtml(elapsed)}s</small></p>` : ''}
                         <p style="margin-top: 20px; color: #666; font-size: 14px;">
                             This may take a few minutes depending on workflow complexity and API response times.
                         </p>
@@ -542,12 +542,12 @@
                     <div style="font-size: 48px; color: #46b450; margin-bottom: 20px;">✓</div>
                     <h3 style="color: #46b450; margin-bottom: 10px;">Workflow Executed Successfully!</h3>
                     <p style="color: #666; margin-bottom: 20px;">
-                        Completed in ${elapsed} seconds
+                        Completed in ${this.escapeHtml(elapsed)} seconds
                     </p>
             `;
 
             if (result.steps_executed) {
-                html += `<p><strong>Steps Executed:</strong> ${result.steps_executed}</p>`;
+                html += `<p><strong>Steps Executed:</strong> ${this.escapeHtml(result.steps_executed)}</p>`;
             }
 
             if (result.step_results && result.step_results.length > 0) {
@@ -565,7 +565,7 @@
                                 <span style="color: ${statusColor}; font-size: 20px;">${statusIcon}</span>
                                 <strong>Step ${index + 1}: ${this.escapeHtml(step.step_name || 'Unnamed')}</strong>
                             </div>
-                            ${step.execution_time ? `<div style="margin-top: 5px;"><small>Time: ${step.execution_time}s</small></div>` : ''}
+                            ${step.execution_time ? `<div style="margin-top: 5px;"><small>Time: ${this.escapeHtml(step.execution_time)}s</small></div>` : ''}
                         </div>
                     `;
                 });
@@ -575,7 +575,7 @@
 
             html += `
                     <div style="margin-top: 30px;">
-                        <a href="${this.getPostEditUrl(this.selectedTranslatedPostId)}" class="button" target="_blank">
+                        <a href="${this.escapeHtml(this.getPostEditUrl(this.selectedTranslatedPostId))}" class="button" target="_blank">
                             View Translated Post
                         </a>
                     </div>
@@ -583,7 +583,7 @@
             `;
 
             $('#execution-results-content').html(html);
-            $('#results-title').html('✓ ' + polytransExecuteWorkflow.strings.success);
+            $('#results-title').text('✓ ' + polytransExecuteWorkflow.strings.success);
             $('#step-results').slideDown();
 
             // Scroll to results
@@ -612,7 +612,7 @@
             `;
 
             $('#execution-results-content').html(html);
-            $('#results-title').html('✗ ' + polytransExecuteWorkflow.strings.failed);
+            $('#results-title').text('✗ ' + polytransExecuteWorkflow.strings.failed);
             $('#step-results').slideDown();
 
             // Reset execute button
@@ -686,7 +686,7 @@
          * Show notice
          */
         showNotice: function (type, title, message) {
-            const noticeClass = 'notice-' + type;
+            const noticeClass = 'notice-' + String(type).replace(/[^a-z-]/g, '');
             const $notice = $('<div class="notice ' + noticeClass + ' is-dismissible"><p><strong>' +
                 this.escapeHtml(title) + '</strong> ' + this.escapeHtml(message) + '</p></div>');
 
@@ -702,21 +702,17 @@
          * Get post edit URL
          */
         getPostEditUrl: function (postId) {
-            return `post.php?post=${postId}&action=edit`;
+            // Admin base derived from the localized AJAX URL (server-side), not a relative path.
+            const adminBase = String(polytransExecuteWorkflow.ajaxUrl || '').replace(/admin-ajax\.php.*$/, '');
+            return adminBase + 'post.php?post=' + encodeURIComponent(postId) + '&action=edit';
         },
 
         /**
          * Escape HTML
          */
         escapeHtml: function (text) {
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return String(text).replace(/[&<>"']/g, m => map[m]);
+            // Shared helper (assets/js/core/escape.js, script dependency polytrans-escape).
+            return window.PolyTransEscape.html(text);
         },
 
         /**

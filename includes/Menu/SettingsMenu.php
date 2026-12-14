@@ -92,8 +92,9 @@ class SettingsMenu
         // Load scripts for both overview and settings pages
         if (\PolyTrans\Core\AdminPage::is($hook, 'polytrans') || \PolyTrans\Core\AdminPage::is($hook, 'polytrans-settings')) {
             $plugin_url = POLYTRANS_PLUGIN_URL;
-            wp_enqueue_script('polytrans-settings', $plugin_url . 'assets/js/settings/translation-settings-admin.js', ['jquery'], POLYTRANS_VERSION, true);
-            wp_enqueue_script('polytrans-provider-settings-universal', $plugin_url . 'assets/js/settings/provider-settings-universal.js', ['jquery'], POLYTRANS_VERSION, true);
+            wp_register_script('polytrans-escape', $plugin_url . 'assets/js/core/escape.js', [], POLYTRANS_VERSION, true);
+            wp_enqueue_script('polytrans-settings', $plugin_url . 'assets/js/settings/translation-settings-admin.js', ['jquery', 'polytrans-escape'], POLYTRANS_VERSION, true);
+            wp_enqueue_script('polytrans-provider-settings-universal', $plugin_url . 'assets/js/settings/provider-settings-universal.js', ['jquery', 'polytrans-escape'], POLYTRANS_VERSION, true);
             wp_enqueue_script('polytrans-user-autocomplete', $plugin_url . 'assets/js/core/user-autocomplete.js', ['jquery-ui-autocomplete'], POLYTRANS_VERSION, true);
 
             wp_enqueue_style('polytrans-settings', $plugin_url . 'assets/css/settings/translation-settings-admin.css', [], POLYTRANS_VERSION);
@@ -118,7 +119,8 @@ class SettingsMenu
                 'ajaxurl' => admin_url('admin-ajax.php'),
                 'nonce' => wp_create_nonce('polytrans_nonce'),
                 'openai_nonce' => wp_create_nonce('polytrans_openai_nonce'),
-                'settings' => $settings,
+                // Never the whole settings array: it holds provider API keys and endpoint secrets,
+                // and no script reads it.
                 'translation_receiver_endpoint' => $settings['translation_receiver_endpoint'] ?? '',
                 'i18n' => [
                     'loading' => esc_html__('Loading...', 'treetank-trans'),

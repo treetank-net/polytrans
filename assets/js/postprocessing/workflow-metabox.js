@@ -156,7 +156,10 @@
          * Show notice
          */
         showNotice: function(type, message) {
-            const $notice = $('<div class="notice notice-' + type + ' is-dismissible"><p>' + message + '</p></div>');
+            // message can be a server error string: set it as text, never as markup.
+            const $notice = $('<div class="notice is-dismissible"><p></p></div>')
+                .addClass(type === 'success' ? 'notice-success' : 'notice-error');
+            $notice.find('p').text(message);
             $('.polytrans-workflows-metabox').prepend($notice);
             
             setTimeout(() => {

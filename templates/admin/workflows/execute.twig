@@ -27,8 +27,8 @@
                                 {% else %}
                                     {% set lang_name = language_filter|upper %}
                                 {% endif %}
-                                {# This markup combines trusted translated text with the escaped selected language name, so it is safe to render as HTML. #}
-                                {{ __('Showing workflows for %s posts only. This matches your selected post\'s language.', 'treetank-trans')|format('<strong>' ~ lang_name|esc_html ~ '</strong>')|raw }}
+                                {# The sentence is escaped before the escaped language name is put in; wp_kses_post keeps only the <strong>. #}
+                                {{ __('Showing workflows for %s posts only. This matches your selected post\'s language.', 'treetank-trans')|esc_html|format('<strong>' ~ lang_name|esc_html ~ '</strong>')|wp_kses_post }}
                             </p>
                         </div>
                     {% endif %}
@@ -45,7 +45,7 @@
                                             value="{{ workflow.id|esc_attr }}"
                                             data-language="{{ workflow.language|esc_attr }}"
                                             data-steps="{{ (workflow.steps|default([]))|length|esc_attr }}"
-                                            {{ selected(workflow_id, workflow.id) }}>
+                                            {{ (workflow_id ~ '') == (workflow.id ~ '') ? 'selected' : '' }}>
                                             {{ workflow.name|esc_html }}
                                         </option>
                                     {% endfor %}

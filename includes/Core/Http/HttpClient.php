@@ -71,6 +71,7 @@ class HttpClient
                 $this->set_header('Authorization', 'Bearer ' . $token_or_value);
                 break;
             case 'basic':
+                // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic authentication (RFC 7617) is defined as base64 of user:password.
                 $this->set_header('Authorization', 'Basic ' . base64_encode($token_or_value));
                 break;
             case 'custom':

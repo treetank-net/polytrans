@@ -33,7 +33,7 @@ class LogsManager
         $table_name = $wpdb->prefix . 'polytrans_logs';
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name;
+        $exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name;
 
         // If the database logging is disabled, don't create the table
         if (!$exists && !self::is_db_logging_enabled()) {
@@ -68,7 +68,7 @@ class LogsManager
         delete_option('polytrans_logs_table_needed');
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $created = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name;
+        $created = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name;
         if (!$created) {
             Diagnostics::log("Could not create logs table $table_name: " . $wpdb->last_error);
         }
@@ -139,8 +139,9 @@ class LogsManager
 
         if (!empty($args['post_id'])) {
             $post_id = intval($args['post_id']);
-            $sql .= $wpdb->prepare(" AND context LIKE %s", '%"post_id":' . $post_id . '%');
-            $count_sql .= $wpdb->prepare(" AND context LIKE %s", '%"post_id":' . $post_id . '%');
+            $post_pattern = '%' . $wpdb->esc_like('"post_id":' . $post_id) . '%';
+            $sql .= $wpdb->prepare(" AND context LIKE %s", $post_pattern);
+            $count_sql .= $wpdb->prepare(" AND context LIKE %s", $post_pattern);
         }
 
         if (!empty($args['search'])) {
@@ -161,16 +162,8 @@ class LogsManager
             $count_sql .= $wpdb->prepare(" AND created_at <= %s", $date_to);
         }
 
-        // Order
-        $orderby = in_array($args['orderby'], ['id', 'created_at', 'level', 'source', 'user_id']) ? $args['orderby'] : 'created_at';
-        $order = in_array(strtoupper($args['order']), ['ASC', 'DESC']) ? strtoupper($args['order']) : 'DESC';
-
-        // Always include ID as secondary sort to ensure consistent ordering for logs with same timestamp
-        if ($orderby !== 'id') {
-            $sql .= " ORDER BY $orderby $order, id $order";
-        } else {
-            $sql .= " ORDER BY $orderby $order";
-        }
+        // Order: the request only selects one of these fixed clauses, it never reaches the SQL.
+        $sql .= self::order_clause($args['orderby'], $args['order']);
 
         // Pagination
         $page = max(1, intval($args['page']));
@@ -227,7 +220,7 @@ class LogsManager
 
         // Get the date column name (timestamp or created_at)
         $columns = self::get_table_columns($table_name);
-        $date_column = in_array('created_at', $columns) ? 'created_at' : (in_array('created_at', $columns) ? 'created_at' : null);
+        $date_column = in_array('created_at', $columns, true) ? 'created_at' : null;
 
         // If we can't find a date column, we can't delete by date
         if (!$date_column) {
@@ -457,7 +450,7 @@ class LogsManager
     {
         global $wpdb;
 
-        if (!is_object($wpdb) || !method_exists($wpdb, 'get_var') || !method_exists($wpdb, 'prepare')) {
+        if (!is_object($wpdb) || !method_exists($wpdb, 'get_var') || !method_exists($wpdb, 'prepare') || !method_exists($wpdb, 'esc_like')) {
             return false;
         }
 
@@ -465,7 +458,7 @@ class LogsManager
 
         // Check if the table exists
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        return ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name);
+        return ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name);
     }
 
     /**
@@ -593,6 +586,45 @@ class LogsManager
     }
 
     /**
+     * ORDER BY clause for get_logs(), chosen from fixed SQL fragments.
+     *
+     * A column or direction cannot be a prepared value (and %i needs WordPress 6.2,
+     * above our minimum), so the request value is only used as a lookup key. Anything
+     * not in the table falls back to newest first. The id tiebreaker keeps rows with
+     * the same timestamp in a stable order across pages.
+     *
+     * @param mixed $orderby Requested column.
+     * @param mixed $order   Requested direction.
+     * @return string Clause starting with a space.
+     */
+    public static function order_clause($orderby, $order): string
+    {
+        $directions = [
+            'ASC' => 'ASC',
+            'DESC' => 'DESC',
+        ];
+        $direction = is_string($order) ? strtoupper($order) : '';
+        $direction = $directions[$direction] ?? 'DESC';
+
+        $columns = [
+            'id' => 'id',
+            'created_at' => 'created_at',
+            'level' => 'level',
+            'source' => 'source',
+            'user_id' => 'user_id',
+        ];
+        $column = is_string($orderby) && in_array($orderby, array_keys($columns), true)
+            ? $columns[$orderby]
+            : 'created_at';
+
+        if ($column === 'id') {
+            return ' ORDER BY id ' . $direction;
+        }
+
+        return ' ORDER BY ' . $column . ' ' . $direction . ', id ' . $direction;
+    }
+
+    /**
      * Get all column names for a table
      * 
      * @param string $table Table name
@@ -636,7 +668,7 @@ class LogsManager
     private static function find_first_match($existing_columns, $possible_columns)
     {
         foreach ($possible_columns as $column) {
-            if (in_array($column, $existing_columns)) {
+            if (in_array($column, $existing_columns, true)) {
                 return $column;
             }
         }
@@ -671,7 +703,7 @@ class LogsManager
             }
         }
 
-        return in_array($column, $columns_cache[$cache_key]);
+        return in_array($column, $columns_cache[$cache_key], true);
     }
 
     /**

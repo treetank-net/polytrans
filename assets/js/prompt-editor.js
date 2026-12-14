@@ -39,15 +39,16 @@
      * Render variable sidebar HTML
      */
     function renderVariableSidebar() {
-        const variablePills = AVAILABLE_VARIABLES.map(variable =>
-            `<span class="var-pill" data-variable="{{ ${variable.name} }}" title="${variable.desc}">${variable.name}</span>`
-        ).join('');
-
-        return `
-            <div class="variable-sidebar">
-                ${variablePills}
-            </div>
-        `;
+        // Built with jQuery so names and descriptions are set as text/attributes, never parsed as markup.
+        const $sidebar = $('<div class="variable-sidebar"></div>');
+        AVAILABLE_VARIABLES.forEach(variable => {
+            $('<span class="var-pill"></span>')
+                .attr('data-variable', '{{ ' + variable.name + ' }}')
+                .attr('title', variable.desc)
+                .text(variable.name)
+                .appendTo($sidebar);
+        });
+        return $sidebar.prop('outerHTML');
     }
 
     /**
@@ -76,25 +77,31 @@
             helpText = ''
         } = options;
 
-        const escapedValue = $('<div>').text(value).html();
+        // Built with jQuery: every option is set as text or an attribute value, so no
+        // caller-supplied string is ever parsed as markup.
+        const $field = $('<div class="workflow-step-field workflow-field-with-variables"></div>');
+        const $label = $('<label></label>').attr('for', id).text(label);
+        if (required) {
+            $label.append(' ').append($('<span style="color: red;"></span>').text('*'));
+        }
+        const $textarea = $('<textarea class="prompt-editor-textarea"></textarea>')
+            .attr({ id: id, name: name, rows: rows })
+            .text(value);
+        if (required) {
+            $textarea.attr('required', 'required');
+        }
+        if (placeholder) {
+            $textarea.attr('placeholder', placeholder);
+        }
+        const $wrapper = $('<div class="field-wrapper"></div>')
+            .append($textarea)
+            .append(renderVariableSidebar());
+        $field.append($label).append($wrapper);
+        if (helpText) {
+            $field.append($('<small></small>').text(helpText));
+        }
 
-        return `
-            <div class="workflow-step-field workflow-field-with-variables">
-                <label for="${id}">${label}${required ? ' <span style="color: red;">*</span>' : ''}</label>
-                <div class="field-wrapper">
-                    <textarea 
-                        id="${id}" 
-                        name="${name}" 
-                        rows="${rows}" 
-                        ${required ? 'required' : ''}
-                        ${placeholder ? `placeholder="${placeholder}"` : ''}
-                        class="prompt-editor-textarea"
-                    >${escapedValue}</textarea>
-                    ${renderVariableSidebar()}
-                </div>
-                ${helpText ? `<small>${helpText}</small>` : ''}
-            </div>
-        `;
+        return $field.prop('outerHTML');
     }
 
     /**

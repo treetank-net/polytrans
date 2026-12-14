@@ -1729,12 +1729,48 @@ class ModelCapabilities
         }
 
         foreach ((array) ($rule['match'] ?? []) as $pattern) {
-            if (@preg_match($pattern, $model_id) === 1) {
+            if (self::is_valid_pattern($pattern) && preg_match($pattern, $model_id) === 1) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * Patterns compiled so far, pattern => valid.
+     *
+     * @var array<string, bool>
+     */
+    private static $pattern_validity = [];
+
+    /**
+     * Is this a regular expression preg_match() can compile?
+     *
+     * The built-in patterns are all valid; a broken one can only come from the
+     * `polytrans_model_capability_rules` filter, which is a bug in that code. It is
+     * compiled once (PHP reports the warning, nothing hides it), logged under
+     * WP_DEBUG and skipped from then on, so the warning is not repeated per call.
+     *
+     * @param mixed $pattern Candidate pattern.
+     * @return bool
+     */
+    private static function is_valid_pattern($pattern)
+    {
+        if (!is_string($pattern) || $pattern === '') {
+            return false;
+        }
+
+        if (!array_key_exists($pattern, self::$pattern_validity)) {
+            $valid = preg_match($pattern, '') !== false;
+            if (!$valid) {
+                Diagnostics::log('Ignoring invalid model capability pattern ' . $pattern . ': ' . preg_last_error_msg());
+            }
+
+            self::$pattern_validity[$pattern] = $valid;
+        }
+
+        return self::$pattern_validity[$pattern];
     }
 
     /**

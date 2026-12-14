@@ -525,7 +525,7 @@
             var html = '<div class="notice ' + className + ' is-dismissible inline"><p>' +
                 this.escapeHtml(message) +
                 '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">' +
-                dismissText +
+                this.escapeHtml(dismissText) +
                 '</span></button></div>';
 
             $container.html(html);
@@ -593,19 +593,12 @@
          * Escape HTML
          */
         escapeHtml: function (text) {
-            var map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return text.replace(/[&<>"']/g, function (m) { return map[m]; });
+            return PolyTransEscape.html(text);
         }
     };
 
     // Make globally accessible
-    window.UniversalProviderManager = UniversalProviderManager;
+    window.PolyTransUniversalProviderManager = UniversalProviderManager;
 
     // Initialize on document ready
     $(function () {

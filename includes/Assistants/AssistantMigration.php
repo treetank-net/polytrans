@@ -230,7 +230,7 @@ class AssistantMigration
             'provider' => 'openai',
             'system_prompt' => $system_prompt, // Keep system prompt separate
             'user_message_template' => $user_message, // Keep user message separate
-            'api_parameters' => json_encode($api_parameters),
+            'api_parameters' => wp_json_encode($api_parameters),
             'expected_format' => $response_format,
             'output_variables' => null
         ];

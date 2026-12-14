@@ -7,8 +7,8 @@
             <strong>{{ __('Note:', 'treetank-trans')|esc_html }}</strong>
             {% set settings_url = admin_url('admin.php?page=polytrans')|esc_url %}
             {% set settings_link = '<a href="' ~ settings_url ~ '">' ~ __('Translation Settings → Tag Settings', 'treetank-trans')|esc_html ~ '</a>' %}
-            {# This link is built from an escaped WordPress admin URL and translated label, so the anchor is safe to render as HTML. #}
-            {{ __('To add or remove tags from the translation list, please go to %s.', 'treetank-trans')|format(settings_link)|raw }}
+            {# The sentence is escaped before the link (escaped URL and label) is put in; wp_kses_post keeps only the <a>. #}
+            {{ __('To add or remove tags from the translation list, please go to %s.', 'treetank-trans')|esc_html|format(settings_link)|wp_kses_post }}
         </p>
     </div>
 
