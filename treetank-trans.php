@@ -4,7 +4,7 @@
  * Plugin Name: TreeTank Translation Workflows
  * Plugin URI: https://github.com/treetank-net/polytrans
  * Description: Advanced multilingual translation management system with AI-powered translation, scheduling, and review workflow
- * Version: 1.28.4
+ * Version: 1.28.5
  * Author: treetank
  * Author URI: https://treetank.net
  * Text Domain: treetank-trans
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('POLYTRANS_VERSION', '1.28.4');
+define('POLYTRANS_VERSION', '1.28.5');
 define('POLYTRANS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('POLYTRANS_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('POLYTRANS_PLUGIN_FILE', __FILE__);
@@ -155,7 +155,9 @@ function polytrans_activate()
     // Set default options
     $default_settings = [
         'translation_provider' => 'openai',
-        'translation_transport_mode' => 'external',
+        // Must match the form and every reader (SettingsDefaultsTest): 'external'
+        // without endpoints fails the first translation with "No endpoint configured".
+        'translation_transport_mode' => 'internal',
         'translation_endpoint' => '',
         'translation_receiver_endpoint' => '',
         'translation_receiver_secret' => '',

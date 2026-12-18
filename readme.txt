@@ -4,7 +4,7 @@ Tags: translation, multilingual, ai, openai, polylang
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.28.4
+Stable tag: 1.28.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -148,6 +148,9 @@ The post being translated or edited — its text, SEO fields and featured image 
 6. Translation log viewer
 
 == Changelog ==
+
+= 1.28.5 =
+* Fixed: a new installation starts in Single server transport mode; it used to start in multi-server mode without endpoints, so the first translation failed with "No endpoint configured".
 
 = 1.28.4 =
 * Security: TLS certificates of the AI providers and of remote translation endpoints are always verified.
